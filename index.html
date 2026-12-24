@@ -2,12 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#081021">
+<meta name="theme-color" content="#1d222c">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kav · Coaching</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@5.3.1/latin-500-italic.css">
 <style>
-  html,body{margin:0;min-height:100%;background:#081021;color:#e8edf2;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  html,body{margin:0;min-height:100%;background:#1d222c;color:#e8edf2;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  /* The base and the gym are softened together, so the fade has no seam. */
+  .scene{position:fixed;inset:0;background:#081021;filter:contrast(.8) saturate(.78) brightness(.9);z-index:0;pointer-events:none}
+  .scene .bg{position:absolute}
   /* Pixel gym backdrop: top of the page, fading into the base colour. */
   .bg{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100%,560px);aspect-ratio:851/1848;background:url(assets/gym.jpg) top center/100% auto no-repeat;-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent 100%);mask-image:linear-gradient(180deg,#000 60%,transparent 100%);image-rendering:pixelated;z-index:0;pointer-events:none}
   @media (min-width:561px){.bg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(180deg,#000 60%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(180deg,#000 60%,transparent 100%);mask-composite:intersect}}
@@ -24,7 +27,7 @@
 </style>
 </head>
 <body>
-<div class="bg" aria-hidden="true"></div>
+<div class="scene" aria-hidden="true"><div class="bg"></div></div>
 <main>
   <div class="kw"><span class="sh" aria-hidden="true"></span><img class="kong" src="assets/gorilla-dusk.gif" width="288" height="482" alt="Kav's pixel gorilla mascot in a OneCoach T-shirt"></div>
   <h1>Kav</h1>
