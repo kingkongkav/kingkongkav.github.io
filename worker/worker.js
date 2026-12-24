@@ -88,36 +88,56 @@ export default {
         const pick = (v, options) => ({ select: options.includes(v) ? { name: v } : null });
         const today = new Date().toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "Australia/Sydney" });
 
+        // Written answers go in the page body, under each question as the form asks it.
+        const Q = [
+          ["lastGoal", "Your goal from last time"],
+          ["lastNote", "How did you go with your goal? (note)"],
+          ["wins", "What have been your biggest wins?"],
+          ["hard", "What's been harder than expected, or got in the way?"],
+          ["more", "Anything you'd like more or less of?"],
+          ["differently", "What would make our sessions even better for you?"],
+          ["yearGoals", "What goals do you have for " + (d.year || "next year") + "?"],
+          ["yearActions", "What actions will you need to take to achieve these goals?"],
+          ["why", "Confidence: what's behind your number?"],
+          ["support", "What support would you like from me?"],
+          ["forward", "What are you looking forward to?"],
+          ["away", "Any time away coming up?"],
+          ["else", "Anything else on your mind?"],
+        ];
+        // Answers kept as columns, or not shown in the body.
+        const COLUMNS = ["client", "review", "lastResult", "satisfaction", "afterFeel", "next", "confidence", "days", "recommend", "testimonial", "testimonialShare", "year", "website"];
+        const clean = (v) => (Array.isArray(v) ? v.filter(Boolean).map(String).join("\n") : v == null ? "" : String(v)).trim().slice(0, 2000);
+        const para = (s) => s.split(/\n+/).filter(Boolean).map((line) => ({
+          object: "block", type: "paragraph", paragraph: { rich_text: [{ text: { content: line.slice(0, 2000) } }] },
+        }));
+        const children = [];
+        const add = (q, ans) => {
+          children.push({ object: "block", type: "heading_3", heading_3: { rich_text: [{ text: { content: q } }] } });
+          children.push(...para(ans));
+        };
+        for (const [k, q] of Q) { const ans = clean(d[k]); if (ans) add(q, ans); }
+        // Safety net: anything the Worker doesn't know yet still gets saved.
+        const known = new Set([...COLUMNS, ...Q.map(([k]) => k)]);
+        const extra = Object.keys(d).filter((k) => !known.has(k) && clean(d[k])).map((k) => k + ": " + clean(d[k]));
+        if (extra.length) add("Other answers", extra.join("\n"));
+
         await notion("pages", "POST", {
           parent: { database_id: CHECKINS_DB },
           properties: {
             "Check-in": { title: [{ text: { content: firstName(page) + " · " + today } }] },
             "Client": { relation: [{ id: page.id }] },
-            "Review": pick(/year/i.test(d.review || "") || d.yearGoals || d.yearActions ? "Year" : "Regular", ["Regular", "Year"]),
-            "Last goal": text(d.lastGoal),
+            "Review": pick(/year/i.test(d.review || "") || clean(d.yearGoals) || clean(d.yearActions) ? "Year" : "Regular", ["Regular", "Year"]),
             "Last goal result": pick(d.lastResult, ["Nailed it", "Partly", "Not yet", "It changed"]),
-            "Last goal note": text(d.lastNote),
             "Satisfaction": num(d.satisfaction),
-            "Wins": text(d.wins),
-            "Harder than expected": text(d.hard),
             "After a session": pick(d.afterFeel, ["Drained", "Flat", "Good", "Energised"]),
-            "More or less": text(d.more),
-            "Sessions even better": text(d.differently),
-            "Year": num(d.year),
-            "Year goals": text(d.yearGoals),
-            "Year actions": text(d.yearActions),
             "Next phase goal": text(d.next),
             "Confidence": num(d.confidence),
-            "Confidence why": text(d.why),
-            "Support wanted": text(d.support),
-            "Looking forward to": text(d.forward),
             "Days a week": num(d.days),
-            "Time away": text(d.away),
             "Recommend": num(d.recommend),
             "Testimonial": text(d.testimonial),
             "OK to share testimonial": { checkbox: d.testimonialShare === true || d.testimonialShare === "yes" || d.testimonialShare === "on" },
-            "Anything else": text(d.else),
           },
+          children: children.slice(0, 100),
         });
         return reply({ ok: true });
       }
