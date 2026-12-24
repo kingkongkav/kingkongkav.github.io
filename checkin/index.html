@@ -627,8 +627,8 @@ input[type=text][hidden]{display:none!important}
 
 <script>
 (()=>{
-// Paste the Google Apps Script web app URL here once it's set up.
-const ENDPOINT='';
+// The Cloudflare Worker that reads Clients and saves to Check-ins in Notion (code in worker/worker.js).
+const ENDPOINT='https://checkin-api.kavan-lui.workers.dev';
 const q=new URLSearchParams(location.search),client=(q.get('client')||'').replace(/[^0-9a-fA-F-]/g,''),name=(q.get('name')||'').replace(/[^\p{L} '\-]/gu,'').slice(0,30),review=(q.get('review')||'').replace(/[<>]/g,'').slice(0,24);
 if(name){document.getElementById('hi').textContent=`How's it going, ${name}?`;document.getElementById('thx').textContent=`Thank you, ${name}`}
 if(review)document.getElementById('lede').textContent=`Your ${review} review, so we can plan the next phase together. It takes about five minutes, and there are no wrong answers.`;
