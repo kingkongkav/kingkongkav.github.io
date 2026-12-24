@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2f5f6">
+<title>Coaching check-in</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@5.3.1/latin-500-italic.css">
+<style>
+:root{--ink:#f4f6fa;--soft:#c9d1de;--muted:#9aa6b8;--card:#2c3b4bcc;--line:#ffffff1f;--accent:#c6cce4;--warm:#e9b8aa;--field:#ffffff14}
+*{box-sizing:border-box}
+html{background:#44627a}
+body{margin:0;min-height:100vh;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:radial-gradient(120% 80% at 10% 0%,#5f7f90 0%,transparent 60%),radial-gradient(90% 70% at 100% 100%,#8d7f80 0%,transparent 55%),linear-gradient(160deg,#44627a,#4f5868);background-attachment:fixed;-webkit-font-smoothing:antialiased}
+main{max-width:560px;margin:0 auto;padding:32px 16px 56px}
+header{text-align:center;margin-bottom:22px}
+.brand{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+h1{font-size:30px;line-height:1.15;margin:10px 0 8px;font-weight:650;letter-spacing:-.01em}
+.lede{color:var(--soft);margin:0 auto;max-width:430px}
+form{display:grid;gap:14px}
+.sec{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin:12px 4px -4px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px 18px 20px;}
+.q h2{font-size:17px;font-weight:600;margin:0 0 4px}
+.q h2 .opt{font-weight:400;color:var(--muted);font-size:14px}
+.q p.hint{margin:0 0 12px;color:var(--muted);font-size:14px}
+.scale{display:flex;flex-wrap:nowrap;gap:4px}
+.scale label{flex:1 1 0;min-width:0}
+.scale.s7{gap:8px}
+.scale label{cursor:pointer}
+.scale input,.chips input{position:absolute;opacity:0;pointer-events:none}
+.scale span{display:grid;place-items:center;height:44px;border-radius:14px;font-size:15px;background:var(--field);font-weight:600;transition:background .15s,color .15s}
+.scale input:checked+span{background:var(--accent);color:#1d2836}
+.scale input:focus-visible+span,.chips input:focus-visible+span{outline:2px solid var(--warm);outline-offset:2px}
+.ends{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--muted)}
+input[type=text],textarea{width:100%;border:0;border-radius:18px;background:var(--field);color:var(--ink);font:inherit;padding:12px 14px}
+input[type=text]{min-height:46px}
+textarea{min-height:92px;resize:vertical}
+input[type=text]+input[type=text]{margin-top:8px}
+::placeholder{color:var(--muted)}
+input[type=text]:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{cursor:pointer}
+.chips span{display:inline-block;padding:10px 16px;border-radius:22px;background:var(--field);font-size:15px;font-weight:500}
+.chips input:checked+span{background:var(--accent);color:#1d2836}
+.why{margin-top:10px}
+.why[hidden],.q[hidden]{display:none}
+.send{display:flex;justify-content:center;margin-top:6px}
+button{border:0;border-radius:26px;min-height:52px;padding:0 28px;font:600 17px/1 inherit;font-family:inherit;background:#fff;color:#1d2836;cursor:pointer}
+button:disabled{opacity:.6}
+.note{text-align:center;color:var(--muted);font-size:13px;margin-top:10px}
+.status{text-align:center;min-height:1.5em;color:var(--warm);font-size:14px;margin:0}
+.done{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px 20px}
+.done h2{margin:0 0 6px;font-size:22px}
+.done p{margin:0;color:var(--soft)}
+.hp{position:absolute;left:-9999px}
+
+/* match the companion app popup */
+:root{--soft:#d3dce6;--muted:#d3dce6;--field:#ffffff1c;--accent:#c0c8e2}
+form{gap:16px}
+.q{border-radius:32px;border-color:#ffffff33;padding:20px;background:linear-gradient(160deg,#34475ccc,#2a3443cc 60%,#4c3f49cc)}
+.q h2{font-size:17px;font-weight:600;line-height:1.35;margin:0 0 8px}
+.q h2 .opt{color:var(--soft);font-size:14px}
+.q p.hint{font-size:14px;color:var(--soft);margin:0 0 16px}
+.q h2+.scale,.q h2+.chips,.q h2+input,.q h2+textarea{margin-top:16px}
+.scale{gap:4px}
+.scale.s7{gap:10px}
+.scale span{height:38px;border-radius:19px;background:#ffffff1c;font-size:15px;font-weight:500}
+.scale input:checked+span,.chips input:checked+span{background:#c0c8e2;color:#17202d}
+.ends{font-size:14px;color:var(--soft);margin-top:10px}
+.chips{gap:10px}
+.chips span{display:inline-flex;align-items:center;height:38px;padding:0 18px;border-radius:19px;background:#ffffff1c;font-size:15px;font-weight:500}
+.chips+textarea,.chips+input{margin-top:16px}
+input[type=text],textarea{border:1px solid #ffffff26;background:#ffffff0f;font-size:17px;line-height:1.45;padding:12px 18px}
+input[type=text]{min-height:48px;border-radius:24px}
+textarea{min-height:88px;border-radius:28px;padding:14px 18px;resize:none}
+input[type=text]+input[type=text]{margin-top:10px}
+::placeholder{color:#ffffff73}
+input[type=text]:focus,textarea:focus{outline:none;border-color:#ffffff59;background:#ffffff1a}
+.why{margin-top:16px}
+button{min-height:48px;border-radius:24px;font-size:16px;background:#eef0f6;color:#17202d}
+
+/* light theme */
+:root{--ink:#17202d;--soft:#5b6676;--muted:#5b6676;--line:#e3e7ee;--warm:#b5523b}
+html,body{background:#ffffff}
+body{color:var(--ink)}
+.q{background:#f4f6f9;border:1px solid #e8ecf1;-webkit-backdrop-filter:none;backdrop-filter:none}
+.scale span,.chips span{background:#e6eaf0;color:var(--ink)}
+.scale input:checked+span,.chips input:checked+span{background:#44627a;color:#ffffff}
+input[type=text],textarea{background:#ffffff;border-color:#d9dfe7;color:var(--ink)}
+::placeholder{color:#8a94a3}
+input[type=text]:focus,textarea:focus{border-color:#44627a;background:#ffffff}
+button{background:#17202d;color:#ffffff}
+.done{background:#f4f6f9;border-color:#e8ecf1}
+.scale input:focus-visible+span,.chips input:focus-visible+span{outline-color:#44627a}
+
+/* soft blue ground */
+html{background:#dbe4ec}
+body{background:radial-gradient(120% 60% at 10% 0%,#c3d2de 0%,transparent 60%),radial-gradient(90% 60% at 100% 100%,#e6dcdc 0%,transparent 55%),linear-gradient(170deg,#d3dee8,#eef2f6 70%);background-attachment:fixed}
+.q,.done{background:#ffffffe6;border-color:#ffffff}
+.scale span,.chips span{background:#e7edf3}
+
+/* white ground, pale blue cards, low contrast */
+html,body{background:#ffffff}
+.q,.done{background:#eef3f7;border-color:#e6edf3}
+.scale span,.chips span{background:#dfe7ee;color:#2c3a4a}
+input[type=text],textarea{background:#f8fafc;border-color:#dde5ec}
+.scale input:checked+span,.chips input:checked+span{background:#5f7d94;color:#ffffff}
+button{background:#44627a}
+
+/* home screen palette: misty blue, dusty rose, sage */
+:root{--ink:#2c3f4c;--soft:#5d7180;--muted:#5d7180}
+html{background:#e9eef0}
+body{background:radial-gradient(110% 55% at 0% 0%,#cfdde4 0%,transparent 60%),radial-gradient(80% 45% at 100% 45%,#eadcd8 0%,transparent 60%),radial-gradient(90% 50% at 0% 100%,#dde4df 0%,transparent 60%),#f2f5f6;background-attachment:fixed;color:var(--ink)}
+.brand,.sec{color:#5d7180}
+.q,.done{background:#e2ecf0cc;border:1px solid #ffffffb3;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.scale span,.chips span{background:#d2e0e6;color:#2c3f4c}
+.scale input:checked+span,.chips input:checked+span{background:#5f8ea6;color:#ffffff}
+input[type=text],textarea{background:#f5f8f9cc;border-color:#d3dfe5}
+input[type=text]:focus,textarea:focus{border-color:#5f8ea6;background:#ffffff}
+button{background:#4e6f82;color:#ffffff}
+
+/* Sol-inspired type: elegant italic serif for headings */
+h1,.done h2{font-family:"Newsreader",Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
+h1{font-size:46px;line-height:1.05;margin:14px 0 12px}
+.done h2{font-size:34px;line-height:1.1}
+.brand,.sec{font-size:12px;letter-spacing:.2em;font-weight:400}
+
+.scale span{background:#f5f8f9;color:#2c3f4c;border:1px solid #d9e4e9}
+.scale input:checked+span{background:#5f8ea6;border-color:#5f8ea6;color:#fff}
+
+.chips{gap:8px}
+.chips span{height:30px;padding:0 12px;border-radius:15px;font-size:14px;font-weight:500}
+
+/* soft grey marble veins (drawn by the browser, no image file) */
+body::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;z-index:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='3000' viewBox='0 0 800 3000'%3E%3Cfilter id='m' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0011 .0042' numOctaves='8' seed='3' result='n'/%3E%3CfeColorMatrix in='n' type='matrix' values='0 0 0 0 .36  0 0 0 0 .4  0 0 0 0 .45  1.3 -.5 0 0 -.05'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 .02 .16 .02 0 0 .01 .1 .01 0 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cfilter id='f' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 .011' numOctaves='8' seed='12'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .4  0 0 0 0 .44  0 0 0 0 .48  1.4 -.6 0 0 -.06'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 .1 0 0 0 0 .07 0 0 0 0 .05 0 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cfilter id='c' x='-50%25' y='-50%25' width='200%25' height='200%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0018 .0035' numOctaves='6' seed='8'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .5  0 0 0 0 .54  0 0 0 0 .58  0 0 0 -1.1 .62'/%3E%3C/filter%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='5'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .4  0 0 0 0 .44  0 0 0 0 .48  0 0 0 -2.4 1.25'/%3E%3C/filter%3E%3Cg transform='rotate%28-32 400 700%29'%3E%3Crect x='-600' y='-400' width='2000' height='4200' filter='url%28%23c%29' opacity='.22'/%3E%3Crect x='-600' y='-400' width='2000' height='4200' filter='url%28%23m%29'/%3E%3Crect x='-600' y='-400' width='2000' height='4200' filter='url%28%23f%29'/%3E%3C/g%3E%3Crect width='800' height='3000' filter='url%28%23g%29' opacity='.05'/%3E%3C/svg%3E") top center/800px 3000px no-repeat;-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 90px,#000 380px);mask-image:linear-gradient(180deg,transparent 0,transparent 90px,#000 380px)}
+body{position:relative}
+main{position:relative;z-index:1}
+
+/* crisp terraces: no blur through the cards */
+.q,.done{background:linear-gradient(150deg,#ffffffb3 0%,#f1f5f899 45%,#e4ecf08c 100%)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid #ffffffcc!important;box-shadow:inset 0 1px 0 #ffffff,inset 1px 0 0 #ffffff99,inset 0 -1px 0 #5f8ea612,0 10px 30px #2c3f4c0f,0 1px 3px #2c3f4c0a}
+input[type=text],textarea,.scale span{background:#ffffffa6!important}
+.scale input:checked+span{background:#5f8ea6!important}
+
+/* top blends into the plain base colour */
+html,body{background:#f2f5f6!important}
+
+/* chips match the rating buttons: light glass, thin rim */
+.chips span{background:#ffffffa6!important;border:1px solid #d9e4e9;color:#2c3f4c;font-weight:500}
+.chips input:checked+span{background:#5f8ea6!important;border-color:#5f8ea6;color:#fff}
+
+/* selected = gold ring */
+.scale input:checked+span,.chips input:checked+span{background:#fffbf2e6!important;border-color:#b39a6b!important;box-shadow:inset 0 0 0 .75px #b39a6b,0 2px 8px #b39a6b26;color:#86693a!important;font-weight:600}
+
+/* send button: title serif, glass with gold ring */
+.send button{font-family:"Newsreader",Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:24px;letter-spacing:.01em;min-height:52px;padding:0 34px;border-radius:26px;background:#ffffffb3!important;color:#2c3f4c!important;border:1px solid #b39a6b;box-shadow:inset 0 1px 0 #fff,0 6px 18px #b39a6b26}
+.send button:active{background:#fffbf2!important;transform:scale(.98)}
+
+/* full-width deep gold send */
+.send{display:block}
+.send button{width:100%;min-height:56px;border-radius:28px;background:linear-gradient(180deg,#a68a56,#957845)!important;color:#ffffff!important;border:1px solid #8c7040;box-shadow:inset 0 1px 0 #ffffff40,0 8px 22px #8c704033}
+.send button:active{background:#8c7040!important;transform:scale(.99)}
+
+/* softer champagne gold send, slate text */
+.send button{background:linear-gradient(180deg,#e3d2ad,#d4be8f)!important;color:#2c3f4c!important;border:1px solid #c9b07c;box-shadow:inset 0 1px 0 #ffffff80,0 6px 18px #b39a6b26}
+.send button:active{background:#d0b886!important}
+
+/* send bar, like a composer: glass bar, label left, round action right */
+.send button{display:flex!important;align-items:center;justify-content:space-between;width:100%;min-height:64px;padding:8px 8px 8px 26px!important;border-radius:32px!important;background:linear-gradient(150deg,#ffffffcc,#f1f5f8b3)!important;color:#2c3f4c!important;border:1px solid #ffffff!important;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #5f8ea614,0 10px 28px #2c3f4c14,0 1px 3px #2c3f4c0f!important;font-size:22px}
+.send .gc{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(180deg,#e3d2ad,#d1ba8a);box-shadow:inset 0 1px 0 #ffffff99,0 2px 6px #b39a6b40;flex:0 0 48px}
+.send .gc svg{width:22px;height:22px;fill:none;stroke:#2c3f4c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.send button:active{background:#ffffff!important;transform:scale(.99)}
+.send button:active .gc{background:#d0b886}
+.send button:disabled{opacity:.6}
+
+/* consistency pass */
+.q h2{margin:0 0 6px}
+.q p.hint{margin:0 0 16px}
+.q h2+.scale,.q h2+.chips,.q h2+input,.q h2+textarea{margin-top:16px}
+.scale,.scale.s7{gap:5px}
+.scale span{height:40px}
+.chips span{height:32px;padding:0 13px;border-radius:16px}
+textarea{min-height:88px!important}
+.follow,.why{margin-top:12px!important}
+.follow{min-height:48px}
+textarea.follow{min-height:72px!important}
+input[type=text]:focus,textarea:focus{border-color:#c9b07c!important;background:#ffffff!important;box-shadow:0 0 0 3px #b39a6b1f}
+.scale input:focus-visible+span,.chips input:focus-visible+span{outline:2px solid #b39a6b;outline-offset:2px}
+.ends{margin-top:10px;font-size:13px}
+
+.focus{margin:0 0 10px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#86693a}
+.hint em{font-style:italic;color:#2c3f4c}
+
+/* poster-style vertical lines between sections */
+.vline{width:1px;height:64px;margin:18px auto 14px;background:linear-gradient(180deg,#2c3f4c00,#2c3f4c66 30%,#2c3f4c66 70%,#2c3f4c00)}
+.sec{text-align:center;margin:0 0 8px!important}
+header{margin-bottom:0!important}
+
+/* Newsreader: closer to the poster's sturdy italic */
+h1,.done h2,.send button{font-weight:500!important;letter-spacing:-.015em}
+h1{font-size:38px!important;line-height:1.1!important}
+.send button{font-size:20px!important}
+
+.vline{background:#2c3f4c33!important;height:56px}
+
+.lede{font-size:14px;line-height:1.5;max-width:320px}
+
+/* steps experience */
+.step[hidden]{display:none!important}
+.step{animation:stepIn .55s cubic-bezier(.2,.7,.2,1) both}
+.step.out{animation:stepOut .28s ease-in both}
+@keyframes stepIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes stepOut{to{opacity:0;transform:translateY(-8px)}}
+.landing{min-height:calc(100svh - 88px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.landing header{margin:0}
+.begin{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:4px;-webkit-tap-highlight-color:transparent}
+.begin .bc{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:linear-gradient(180deg,#e3d2ad,#d1ba8a);box-shadow:inset 0 1px 0 #ffffff99,0 4px 14px #b39a6b40;animation:nudge 2.4s ease-in-out 1.2s infinite}
+.begin .bc svg{width:24px;height:24px;fill:none;stroke:#2c3f4c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.begin .bl{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#5d7180}
+.begin:active .bc{transform:scale(.95)}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@media (prefers-reduced-motion:reduce){.step,.step.out,.begin .bc{animation:none!important}}
+.part{text-align:center;margin:-2px 0 18px;font-size:12px;color:#8a97a3}
+#s1,#s2{padding-top:12px}
+.backb{all:unset;cursor:pointer;display:block;margin:14px auto 0;padding:10px 18px;font-size:14px;color:#5d7180}
+.next .gc svg{width:22px;height:22px;fill:none;stroke:#2c3f4c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+#s1,#s2{display:grid;gap:16px}
+#s1>.sec,#s2>.sec{margin:0!important}
+#s1>.part,#s2>.part{margin:-12px 0 4px}
+#s1>.vline,#s2>.vline{margin:8px auto 0}
+#s1>.send,#s2>.send{margin-top:0}
+/* finale: same calm, centred feel as the landing */
+.done.step{min-height:calc(100svh - 88px);display:flex!important;flex-direction:column;justify-content:center;align-items:center;background:none!important;border:0!important;box-shadow:none!important;padding:0 12px}
+.done.step[hidden]{display:none!important}
+.done .vline{margin:4px auto 20px}
+.done h2{font-size:38px!important;margin:0 0 10px}
+.done p{max-width:320px;font-size:14px;line-height:1.5}
+
+/* calmer, steadier transitions: fade only, no movement */
+@keyframes stepIn{from{opacity:0}to{opacity:1}}
+@keyframes stepOut{to{opacity:0}}
+.step{animation-duration:.45s}
+.step.out{animation-duration:.22s}
+
+.sec{font-weight:600!important;color:#2c3f4c!important}
+
+.sample{display:inline-block;margin:0 0 18px;padding:5px 12px;border-radius:12px;border:1px dashed #b39a6b;font-size:12px;color:#86693a}
+
+/* swipe back from the left edge, as in the companion app */
+#swa{position:fixed;left:0;top:0;z-index:70;width:44px;height:44px;margin:-22px 0 0 -44px;border-radius:50%;display:grid;place-items:center;background:#ffffffe6;border:1px solid #d9e4e9;box-shadow:0 4px 14px #2c3f4c1f;color:#2c3f4c;pointer-events:none;opacity:0;transition:background .15s,border-color .15s}
+#swa svg{width:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#swa.go{background:linear-gradient(180deg,#e3d2ad,#d1ba8a);border-color:#c9b07c}
+
+/* more/less dials: start at Same, step down or up */
+.dials{display:grid;gap:10px;margin-top:16px}
+.dial{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;padding:10px 10px 10px 16px;border-radius:22px;background:#ffffffa6;border:1px solid #d9e4e9}
+.dn{font-size:15px;font-weight:500;color:#2c3f4c}
+.dc{display:flex;align-items:center;gap:4px}
+.db{all:unset;cursor:pointer;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#eef3f6;color:#2c3f4c;font-size:20px;line-height:1;-webkit-tap-highlight-color:transparent}
+.db:active{transform:scale(.92)}
+.db:disabled{opacity:.3;cursor:default}
+.dv{min-width:82px;text-align:center;font-size:14px;color:#5d7180}
+.dial[data-v]:not([data-v="0"]){border-color:#c9b07c;background:#fffbf2e6}
+.dial[data-v]:not([data-v="0"]) .dv{color:#86693a;font-weight:600}
+.dt{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding-right:6px}
+.dt i{height:3px;border-radius:2px;background:#2c3f4c1a}
+.dt i.on{background:#c9b07c}
+.dt i.mid{background:#2c3f4c40}
+
+/* dial layout v2: − | title, track, value | + ; five bundles of vertical ticks */
+.dial{grid-template-columns:36px 1fr 36px!important;gap:0 10px!important;padding:12px 10px!important;text-align:center}
+.dm{display:grid;justify-items:center;gap:6px;min-width:0}
+.dn{font-size:15px;line-height:1.25}
+.dt{display:flex!important;justify-content:center;gap:8px;padding:0!important}
+.dt b{display:flex;gap:3px}
+.dt b i{width:2px;height:14px;border-radius:1px;background:#2c3f4c26}
+.dt b.mid i{background:#2c3f4c59}
+.dt b.on i{background:#c9b07c}
+.dv{min-width:0!important;font-size:12px!important;letter-spacing:.04em}
+
+/* dial v3: compact. Row 1: − name/value +. Row 2: full-width track */
+.dials{gap:8px!important}
+.dial{grid-template-columns:32px 1fr 32px!important;gap:8px 8px!important;padding:8px 10px 12px!important}
+.db{width:32px!important;height:32px!important;font-size:18px!important}
+.dm{gap:0!important;align-self:center}
+.dn{font-size:14px!important;line-height:1.2}
+.dv{font-size:11px!important;line-height:1.3}
+.dt{grid-column:1/-1;display:flex!important;gap:10px!important;padding:0 4px!important}
+.dt b{flex:1;display:flex;justify-content:space-between}
+.dt b i{width:3px!important;height:12px!important;border-radius:1.5px!important}
+
+.dt{gap:12px!important;padding:0 2px!important}
+.dt b{justify-content:space-between!important}
+.dt b i{width:3px!important;height:12px!important}
+
+input[type=text][hidden]{display:none!important}
+.addw{all:unset;cursor:pointer;justify-self:start;display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 14px 6px 10px;border-radius:16px;font-size:14px;color:#5d7180;border:1px dashed #c9d6dd}
+.addw span{font-size:17px;color:#86693a}
+.addw[hidden]{display:none!important}
+.addw:active{background:#ffffffa6}
+
+/* track sits under the text, between the buttons */
+.dm .dt{grid-column:auto;width:100%;margin-top:6px;padding:0!important;gap:8px!important}
+.dial{padding:8px 8px 10px!important;align-items:center}
+
+/* buttons level with the track; name and value float over the track */
+.dial{grid-template-columns:36px 1fr 36px!important;padding:8px!important;align-items:center}
+.db{width:36px!important;height:36px!important}
+.dm{display:grid!important;grid-template-rows:auto auto;align-content:center;justify-items:center;gap:0!important;height:44px;position:relative}
+.dm .dt{grid-row:1/3;grid-column:1;align-self:stretch;margin:0!important;height:auto;gap:8px!important}
+.dm .dt b{align-items:stretch}
+.dm .dt b i{height:auto!important;width:3px!important}
+.dn,.dv{grid-column:1;position:relative;z-index:1;padding:0 8px;background:#f8fafbe6;text-shadow:0 0 6px #fff}
+.dn{grid-row:1;align-self:end;border-radius:8px 8px 0 0;padding-top:1px}
+.dv{grid-row:2;align-self:start;border-radius:0 0 8px 8px;padding-bottom:1px}
+.dial[data-v]:not([data-v="0"]) .dn,.dial[data-v]:not([data-v="0"]) .dv{background:#fffbf2e6}
+.dt b i{opacity:.9}
+
+.dl{grid-row:1/3;grid-column:1;align-self:center;position:relative;z-index:1;display:grid;justify-items:center;padding:3px 12px;border-radius:12px;background:#f8fafb;box-shadow:0 0 0 4px #f8fafb}
+.dial[data-v]:not([data-v="0"]) .dl{background:#fffbf2;box-shadow:0 0 0 4px #fffbf2}
+.dl .dn,.dl .dv{background:none!important;padding:0!important;border-radius:0!important;text-shadow:none!important;grid-row:auto!important;align-self:auto!important}
+
+.dl{background:none!important;box-shadow:none!important;padding:0!important}
+.dl .dn,.dl .dv{text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff!important}
+.dial[data-v]:not([data-v="0"]) .dl .dn,.dial[data-v]:not([data-v="0"]) .dl .dv{text-shadow:0 0 3px #fffbf2,0 0 6px #fffbf2,0 0 10px #fffbf2!important}
+.dm .dt b i{background:#2c3f4c17!important}
+.dm .dt b.mid i{background:#2c3f4c38!important}
+.dm .dt b.on i{background:#c9b07c99!important}
+
+/* dial v4: label on the left, control in its own small card on the right */
+.dial2{all:unset;display:grid!important;grid-template-columns:1fr 196px;align-items:center;gap:12px;padding:2px 0}
+.dial2 .dl{all:unset;display:grid;justify-items:start;gap:1px;text-align:left}
+.dial2 .dl .dn{font-size:15px!important;font-weight:500;color:#2c3f4c;text-shadow:none!important;line-height:1.25}
+.dial2 .dl .dv{font-size:12px!important;color:#5d7180;text-shadow:none!important}
+.dial2[data-v]:not([data-v="0"]) .dl .dv{color:#86693a;font-weight:600}
+.dk{display:grid;grid-template-columns:32px 1fr 32px;align-items:center;gap:6px;padding:5px;border-radius:21px;background:#ffffffa6;border:1px solid #d9e4e9}
+.dial2[data-v]:not([data-v="0"]) .dk{border-color:#c9b07c;background:#fffbf2e6}
+.dk .db{width:32px!important;height:32px!important;font-size:18px!important}
+.dk .dt{display:flex!important;gap:5px!important;height:18px;padding:0!important;margin:0!important}
+.dk .dt b{flex:1;display:flex;justify-content:space-between;align-items:stretch}
+.dk .dt b i{width:2px!important;height:auto!important;background:#2c3f4c1f!important;border-radius:1px}
+.dk .dt b.mid i{background:#2c3f4c4d!important}
+.dk .dt b.on i{background:#c9b07c!important}
+.dials{gap:10px!important}
+
+.dial.dial2,.dial.dial2[data-v]:not([data-v="0"]){display:grid!important;grid-template-columns:1fr 196px!important;align-items:center!important;gap:12px!important;padding:2px 0!important;border:0!important;background:none!important;border-radius:0!important;text-align:left!important}
+.dial.dial2 .dk .dt{grid-column:auto!important;grid-row:auto!important}
+.dial.dial2 .dl{grid-row:auto!important;grid-column:auto!important;align-self:center!important}
+
+.consent{display:flex;align-items:flex-start;gap:10px;margin-top:12px;font-size:14px;color:#5d7180;cursor:pointer}
+.consent input{appearance:none;-webkit-appearance:none;flex:0 0 20px;width:20px;height:20px;margin:0;border-radius:6px;border:1px solid #c9d6dd;background:#ffffffa6;display:grid;place-items:center}
+.consent input:checked{border-color:#b39a6b;background:#fffbf2}
+.consent input:checked::after{content:'';width:10px;height:6px;border:2px solid #86693a;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+
+/* tiny pixel gorilla running towards the Continue arrow */
+.next{position:relative;overflow:hidden}
+.next .run{position:absolute;left:128px;right:66px;top:50%;height:30px;margin-top:-15px;pointer-events:none}
+.next .kong{position:absolute;left:0;top:0;width:33px;height:30px;animation:kongRun 3.2s linear infinite}
+.next .kong .fb{visibility:hidden}
+.next .kong .fa{animation:kongA .26s steps(1) infinite}
+.next .kong .fb{animation:kongB .26s steps(1) infinite}
+@keyframes kongA{0%{visibility:visible}50%{visibility:hidden}}
+@keyframes kongB{0%{visibility:hidden}50%{visibility:visible}}
+@keyframes kongRun{0%{left:0;opacity:0}8%{opacity:1}85%{opacity:1}100%{left:calc(100% - 33px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.next .kong,.next .kong .fa,.next .kong .fb{animation:none!important}.next .kong .fb{visibility:hidden}}
+
+.next .kong{width:42px!important;height:33px!important}
+.next .run{height:33px!important;margin-top:-16px!important}
+@keyframes kongRun{0%{left:0;opacity:0}8%{opacity:1}85%{opacity:1}100%{left:calc(100% - 42px);opacity:0}}
+
+.next .kong{width:48px!important;height:33px!important}
+@keyframes kongRun{0%{left:0;opacity:0}8%{opacity:1}85%{opacity:1}100%{left:calc(100% - 48px);opacity:0}}
+
+.next .kong{width:44px!important;height:32px!important}
+@keyframes kongRun{0%{left:0;opacity:0}8%{opacity:1}85%{opacity:1}100%{left:calc(100% - 44px);opacity:0}}
+
+.next .run{height:34px!important;margin-top:-17px!important}
+.next .kong{width:32px!important;height:34px!important}
+@keyframes kongRun{0%{left:0;opacity:0}8%{opacity:1}85%{opacity:1}100%{left:calc(100% - 32px);opacity:0}}
+@keyframes kongBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+.next .kong svg,.next .kong g{transform-box:fill-box}
+
+/* gorilla v5: 4-frame gallop, bounce, lean, dust and a hop at the arrow */
+.next .kw{position:absolute;left:0;top:0;width:32px;height:34px;animation:kongRun 3.4s cubic-bezier(.35,.1,.55,1) infinite}
+.next .kw .kong{position:static!important;display:block;width:32px!important;height:34px!important;animation:kongBob .22s ease-in-out infinite!important;transform-origin:50% 100%}
+.next .kong g{visibility:hidden;animation:kongF .44s steps(1) infinite}
+.next .kong .f1{animation-delay:-.33s}.next .kong .f2{animation-delay:-.22s}.next .kong .f3{animation-delay:-.11s}
+@keyframes kongF{0%{visibility:visible}25%,100%{visibility:hidden}}
+@keyframes kongBob{0%,100%{transform:rotate(7deg) translateY(0) scaleY(.97)}50%{transform:rotate(7deg) translateY(-3px) scaleY(1.03)}}
+@keyframes kongRun{0%{left:0;transform:none;opacity:0}8%{opacity:1}76%{left:calc(100% - 52px);transform:none}84%{left:calc(100% - 42px);transform:translateY(-10px)}92%{left:calc(100% - 32px);transform:translateY(0);opacity:1}100%{left:calc(100% - 32px);opacity:0}}
+.next .dust{position:absolute;bottom:1px;left:-4px;width:4px;height:4px;background:#c9d6dd;opacity:0;animation:kongDust .22s ease-out infinite}
+.next .dust.d2{left:-9px;bottom:4px;width:3px;height:3px;animation-delay:-.05s}
+@keyframes kongDust{0%{opacity:.8;transform:translate(0,0) scale(1)}70%{opacity:0;transform:translate(-6px,-3px) scale(.4)}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.next .kw,.next .kw .kong,.next .dust{animation:none!important}.next .kong g{animation:none!important;visibility:hidden}.next .kong .f0{visibility:visible}}
+
+.next .run{height:36px!important;margin-top:-18px!important}
+.next .kw{width:52px!important;height:36px!important}
+.next .kw .kong{width:52px!important;height:36px!important}
+@keyframes kongBob{0%,100%{transform:rotate(3deg) translateY(0) scaleY(.98)}50%{transform:rotate(3deg) translateY(-2px) scaleY(1.02)}}
+@keyframes kongRun{0%{left:0;transform:none;opacity:0}8%{opacity:1}76%{left:calc(100% - 72px);transform:none}84%{left:calc(100% - 62px);transform:translateY(-8px)}92%{left:calc(100% - 52px);transform:translateY(0);opacity:1}100%{left:calc(100% - 52px);opacity:0}}
+
+.next .run{height:38px!important;margin-top:-19px!important}
+.next .kw,.next .kw .kong{width:52px!important;height:38px!important}
+
+.next .run{height:38px!important;margin-top:-19px!important}
+.next .kw,.next .kw .kong{width:55px!important;height:38px!important}
+@keyframes kongRun{0%{left:0;transform:none;opacity:0}8%{opacity:1}76%{left:calc(100% - 75px);transform:none}84%{left:calc(100% - 65px);transform:translateY(-8px)}92%{left:calc(100% - 55px);transform:translateY(0);opacity:1}100%{left:calc(100% - 55px);opacity:0}}
+
+/* the gorilla from Kavan's image: flipped, walking to the arrow */
+.next .run{height:40px!important;margin-top:-20px!important}
+.next .kw{width:42px!important;height:40px!important;animation:kongWalk 4.2s cubic-bezier(.4,.1,.5,1) infinite!important}
+.next .kimg{display:block;width:42px;height:40px;image-rendering:pixelated;image-rendering:crisp-edges;transform-origin:50% 100%;animation:kongStep .5s ease-in-out infinite}
+@keyframes kongStep{0%,100%{transform:translateY(0) rotate(-1.5deg)}25%{transform:translateY(-2px) rotate(0)}50%{transform:translateY(0) rotate(1.5deg)}75%{transform:translateY(-2px) rotate(0)}}
+@keyframes kongWalk{0%{left:0;opacity:0}8%{opacity:1}88%{left:calc(100% - 42px);opacity:1}100%{left:calc(100% - 42px);opacity:0}}
+.next .dust{animation-duration:.5s!important;bottom:0!important}
+@media (prefers-reduced-motion:reduce){.next .kw,.next .kimg,.next .dust{animation:none!important}}
+
+/* 8-frame walk cycle from Kavan's GIF, flipped to face the arrow */
+
+@keyframes kongCycle{to{background-position:-352px 0}}
+.next .kw{width:44px!important;height:40px!important}
+@keyframes kongWalk{0%{left:0;opacity:0}8%{opacity:1}88%{left:calc(100% - 44px);opacity:1}100%{left:calc(100% - 44px);opacity:0}}
+.next .dust{animation-duration:.48s!important}
+@media (prefers-reduced-motion:reduce){.next .ksp{animation:none!important}}
+
+/* smaller gorilla: 2 screen pixels per art pixel on iPhone, so it stays crisp */
+.next .run{height:24px!important;margin-top:-6px!important}
+.next .kw{width:23.333px!important;height:21.333px!important}
+.next .ksp{width:23.333px!important;height:21.333px!important;background-size:186.667px 21.333px!important}
+@keyframes kongCycle{to{background-position:-186.667px 0}}
+@keyframes kongWalk{0%{left:0;opacity:0}8%{opacity:1}88%{left:calc(100% - 24px);opacity:1}100%{left:calc(100% - 24px);opacity:0}}
+.next .dust{width:3px!important;height:3px!important}
+.next .dust.d2{width:2px!important;height:2px!important;bottom:3px!important}
+
+/* walk speed matched to the stride: about 14px per step cycle */
+.next .kw{animation:kongWalk 10.5s linear infinite!important}
+@keyframes kongWalk{0%{left:0;opacity:0}5%{opacity:1}93%{left:calc(100% - 24px);opacity:1}100%{left:calc(100% - 24px);opacity:0}}
+
+/* gorilla at native size (3 screen pixels per art pixel), centred with "Continue" */
+.next .run{height:32px!important;margin-top:-16px!important}
+.next .kw{width:35px!important;height:32px!important;animation:kongWalk 7s linear infinite!important}
+.next .ksp{width:35px!important;height:32px!important;background-size:280px 32px!important}
+@keyframes kongCycle{to{background-position:-280px 0}}
+@keyframes kongWalk{0%{left:0;opacity:0}5%{opacity:1}93%{left:calc(100% - 35px);opacity:1}100%{left:calc(100% - 35px);opacity:0}}
+
+/* no grey iOS tap rectangle; press feedback follows each pill's own shape */
+*{-webkit-tap-highlight-color:transparent}
+.scale span,.chips span,.db,.dk,.addw,.backb,.begin .bc,.send button{transition:transform .12s ease,background-color .15s ease,border-color .15s ease}
+.scale label:active span,.chips label:active span{transform:scale(.94);background:#eef3f6}
+.db:active{background:#e3ebf0!important}
+.backb:active{opacity:.6}
+</style>
+</head>
+<body>
+<div id="swa" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7l7 7"/></svg></div>
+<main>
+<section class="step landing" id="s0">
+<header>
+<div class="brand">Kingkongkav Coaching</div>
+<h1 id="hi">How's it going?</h1>
+<p class="focus" id="focus" hidden></p>
+<p class="lede" id="lede">A quick review of this phase, so we can plan the next one together. It takes about five minutes, and there are no wrong answers.</p>
+</header>
+<div class="vline" aria-hidden="true"></div>
+<button type="button" class="begin" id="begin"><span class="bc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><span class="bl">Begin</span></button>
+</section>
+
+<form id="f" novalidate>
+<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+<div class="step" id="s1" hidden>
+<p class="sec">Looking back</p>
+<p class="part">Part 1 of 2</p>
+
+<section class="q" id="lastq" hidden>
+<h2 id="q-last">How did you go with your goal?</h2>
+<p class="hint">Last time you said: <em id="lastg"></em></p>
+<div class="chips" role="radiogroup" aria-labelledby="q-last">
+<label><input type="radio" name="lastres" value="Nailed it"><span>Nailed it</span></label>
+<label><input type="radio" name="lastres" value="Partly"><span>Partly</span></label>
+<label><input type="radio" name="lastres" value="Not yet"><span>Not yet</span></label>
+<label><input type="radio" name="lastres" value="It changed"><span>It changed</span></label>
+</div>
+<textarea id="lastnote" name="lastnote" class="follow" placeholder="What helped, or what got in the way? Optional" aria-label="Note about your last goal"></textarea>
+</section>
+
+<section class="q">
+<h2 id="q-sat">Overall, how satisfied are you with your progress this phase?</h2>
+<p class="hint">Think about what you can see, measure and feel.</p>
+<div class="scale" id="sat" data-name="satisfaction" data-from="0" data-to="10" role="radiogroup" aria-labelledby="q-sat"></div>
+<div class="ends"><span>0 · Not satisfied</span><span>10 · Really satisfied</span></div>
+</section>
+
+<section class="q">
+<h2>What have been your biggest wins?</h2>
+<p class="hint">Big or small: skill, consistency, confidence, energy, or something outside the gym.</p>
+<input type="text" name="win1" placeholder="Your biggest win" aria-label="Win 1">
+<input type="text" name="win2" placeholder="Another win" aria-label="Win 2" hidden>
+<input type="text" name="win3" placeholder="One more" aria-label="Win 3" hidden>
+<button type="button" class="addw" id="addw"><span aria-hidden="true">+</span> And what else?</button>
+</section>
+
+<section class="q">
+<h2><label for="hard">What's been harder than expected, or got in the way?</label></h2>
+<p class="hint">Sleep, stress, work, motivation, anything. Ups and downs are normal; this just helps us plan.</p>
+<textarea id="hard" name="hard" placeholder="Type here…"></textarea>
+</section>
+
+<section class="q">
+<h2 id="q-feel">How do you usually feel after a session?</h2>
+<p class="hint">Your honest, everyday answer.</p>
+<div class="chips" role="radiogroup" aria-labelledby="q-feel">
+<label><input type="radio" name="afterfeel" value="Drained"><span>Drained</span></label>
+<label><input type="radio" name="afterfeel" value="Flat"><span>Flat</span></label>
+<label><input type="radio" name="afterfeel" value="Good"><span>Good</span></label>
+<label><input type="radio" name="afterfeel" value="Energised"><span>Energised</span></label>
+</div>
+</section>
+
+<section class="q">
+<h2 id="q-more">Anything you'd like more or less of?</h2>
+<p class="hint">Everything starts at Same. Tap − or + to turn each one down or up.</p>
+<div class="dials" role="group" aria-labelledby="q-more">
+<div class="dial dial2" data-k="Challenge"><span class="dl"><span class="dn">Challenge</span><output class="dv" aria-live="polite">Same</output></span><div class="dk"><button type="button" class="db" data-d="-1" aria-label="Less challenge">−</button><div class="dt" aria-hidden="true"><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b></div><button type="button" class="db" data-d="1" aria-label="More challenge">+</button></div></div>
+<div class="dial dial2" data-k="Variety"><span class="dl"><span class="dn">Variety</span><output class="dv" aria-live="polite">Same</output></span><div class="dk"><button type="button" class="db" data-d="-1" aria-label="Less variety">−</button><div class="dt" aria-hidden="true"><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b></div><button type="button" class="db" data-d="1" aria-label="More variety">+</button></div></div>
+<div class="dial dial2" data-k="Conditioning"><span class="dl"><span class="dn">Conditioning</span><output class="dv" aria-live="polite">Same</output></span><div class="dk"><button type="button" class="db" data-d="-1" aria-label="Less conditioning">−</button><div class="dt" aria-hidden="true"><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b></div><button type="button" class="db" data-d="1" aria-label="More conditioning">+</button></div></div>
+<div class="dial dial2" data-k="Technique"><span class="dl"><span class="dn">Technique</span><output class="dv" aria-live="polite">Same</output></span><div class="dk"><button type="button" class="db" data-d="-1" aria-label="Less technique">−</button><div class="dt" aria-hidden="true"><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b></div><button type="button" class="db" data-d="1" aria-label="More technique">+</button></div></div>
+<div class="dial dial2" data-k="Guidance between sessions"><span class="dl"><span class="dn">Guidance between sessions</span><output class="dv" aria-live="polite">Same</output></span><div class="dk"><button type="button" class="db" data-d="-1" aria-label="Less guidance between sessions">−</button><div class="dt" aria-hidden="true"><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b></div><button type="button" class="db" data-d="1" aria-label="More guidance between sessions">+</button></div></div>
+<div class="dial dial2" data-k="Recovery"><span class="dl"><span class="dn">Recovery</span><output class="dv" aria-live="polite">Same</output></span><div class="dk"><button type="button" class="db" data-d="-1" aria-label="Less recovery">−</button><div class="dt" aria-hidden="true"><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b><b><i></i><i></i><i></i><i></i></b></div><button type="button" class="db" data-d="1" aria-label="More recovery">+</button></div></div>
+</div>
+</section>
+
+<section class="q">
+<h2><label for="differently">What would make our sessions even better for you?</label></h2>
+<p class="hint">Optional. An exercise you'd swap, something you'd like more of, or done a little differently.</p>
+<textarea id="differently" name="differently" placeholder="Type here…"></textarea>
+</section>
+
+<div class="vline" aria-hidden="true"></div>
+<div class="send"><button type="button" class="next" data-go="2"><span class="gl">Continue</span><span class="gc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>
+<button type="button" class="backb" data-go="0">Back</button>
+</div>
+<div class="step" id="s2" hidden>
+<p class="sec">Looking ahead</p>
+<p class="part">Part 2 of 2</p>
+
+<section class="q yr" hidden>
+<h2><label for="ygoals">What goals do you have for <span class="yy">2027</span>?</label></h2>
+<p class="hint">Training, health or life outside the gym.</p>
+<textarea id="ygoals" name="ygoals" placeholder="Type here…"></textarea>
+</section>
+
+<section class="q yr" hidden>
+<h2><label for="yactions">What actions will you need to take to achieve these goals?</label></h2>
+<p class="hint">Small, specific steps you can start on.</p>
+<textarea id="yactions" name="yactions" placeholder="Type here…"></textarea>
+</section>
+
+<section class="q">
+<h2><label for="next">What would you like to achieve in your next phase?</label></h2>
+<p class="hint">Goals change. What matters most to you right now?</p>
+<textarea id="next" name="next" placeholder="Type here…"></textarea>
+</section>
+
+<section class="q">
+<h2 id="q-conf">How confident are you that you'll get there?</h2>
+<p class="hint">Your gut feel is enough.</p>
+<div class="scale" id="conf" data-name="confidence" data-from="1" data-to="10" role="radiogroup" aria-labelledby="q-conf"></div>
+<div class="ends"><span>1 · Uncertain</span><span>10 · Certain</span></div>
+<div class="why" id="whyw" hidden><textarea id="why" name="why" placeholder="What would make it a little higher?" aria-label="What would make your confidence higher"></textarea></div>
+</section>
+
+<section class="q">
+<h2><label for="support">What support would you like from me?</label></h2>
+<p class="hint">In sessions, between them, or both. And is there anything you'd like to lead or choose yourself?</p>
+<textarea id="support" name="support" placeholder="Type here…"></textarea>
+</section>
+
+<section class="q">
+<h2><label for="forward">What are you looking forward to?</label></h2>
+<p class="hint">Optional. In training or in life.</p>
+<textarea id="forward" name="forward" placeholder="Type here…"></textarea>
+</section>
+
+<section class="q">
+<h2 id="q-days">How many days a week would you like to train next phase?</h2>
+<p class="hint">Including training on your own. Pick what fits a normal week, not your best one.</p>
+<div class="scale s7" id="days" data-name="days" data-from="1" data-to="7" role="radiogroup" aria-labelledby="q-days"></div>
+<input type="text" name="away" placeholder="Any time away coming up? Optional" aria-label="Any time away coming up" class="follow">
+</section>
+
+<section class="q" id="recq" hidden>
+<h2 id="q-rec">How likely are you to recommend training with me to a friend?</h2>
+<p class="hint">Optional.</p>
+<div class="scale" id="rec" data-name="recommend" data-from="0" data-to="10" role="radiogroup" aria-labelledby="q-rec"></div>
+<div class="ends"><span>0 · Not likely</span><span>10 · Very likely</span></div>
+</section>
+
+<section class="q" id="testq" hidden>
+<h2><label for="testimonial">Could you describe what it's like to train with me?</label></h2>
+<p class="hint">Optional. A sentence or two in your own words.</p>
+<textarea id="testimonial" name="testimonial" placeholder="Type here…"></textarea>
+<label class="consent"><input type="checkbox" name="testok" value="yes"><span>Kavan can share this, with my first name</span></label>
+</section>
+
+<section class="q">
+<h2><label for="else">Anything else on your mind?</label></h2>
+<p class="hint">Optional.</p>
+<textarea id="else" name="else" placeholder="Type here…"></textarea>
+</section>
+
+<div class="vline" aria-hidden="true"></div>
+<div class="send"><button type="submit" id="go"><span class="gl">Send feedback to Kavan</span><span class="gc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></button></div>
+<p class="status" id="st" role="status"></p>
+<p class="note">Only Kavan sees your answers. Please don't include medical details here; bring those to a session.</p>
+<button type="button" class="backb" data-go="1">Back</button>
+</div>
+</form>
+
+<div class="done step" id="done" role="status" hidden>
+<div class="brand">Kingkongkav Coaching</div>
+<div class="vline" aria-hidden="true"></div>
+<h2 id="thx">Thank you</h2>
+<p id="donep">Your review is with Kavan. I'll read it before our next session, and we'll talk it through together.</p>
+</div>
+</main>
+
+<script>
+(()=>{
+// Paste the Google Apps Script web app URL here once it's set up.
+const ENDPOINT='';
+const q=new URLSearchParams(location.search),client=(q.get('client')||'').replace(/[^0-9a-fA-F-]/g,''),name=(q.get('name')||'').replace(/[^\p{L} '\-]/gu,'').slice(0,30),review=(q.get('review')||'').replace(/[<>]/g,'').slice(0,24);
+if(name){document.getElementById('hi').textContent=`How's it going, ${name}?`;document.getElementById('thx').textContent=`Thank you, ${name}`}
+if(review)document.getElementById('lede').textContent=`Your ${review} review, so we can plan the next phase together. It takes about five minutes, and there are no wrong answers.`;
+// Personal touches. With the script connected, these come from Notion by client ID
+// (goal tags, last program update, and the goal they wrote in their last review).
+// In preview they use sample data so you can see the layout.
+const WINS={'Fat Loss':'Energy, habits, how clothes fit, not only the scale.','Muscle Gain':'A lift, a new rep, eating well, sleeping better.','General Fitness':'Moving more, feeling fitter, keeping the routine.','Confidence':'Feeling stronger, trying something new, showing up.','Performance':'A time, a weight, a skill, or how training felt.'};
+const shortDate=d=>new Date(d+'T00:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'});
+function personalise(p){if(!p)return;
+ if(p.name&&!name){document.getElementById('hi').textContent=`How's it going, ${p.name}?`;document.getElementById('thx').textContent=`Thank you, ${p.name}`}
+ const g=(p.goals||[]).filter(x=>WINS[x]);
+ if(g.length){const el=document.getElementById('focus');el.textContent='Focus · '+g.join(' · ');el.hidden=false;
+  const h=document.querySelector('[name=win1]').closest('.q').querySelector('.hint');if(h)h.textContent=WINS[g[0]]}
+ if(p.since&&!review)document.getElementById('lede').textContent=`A look back since ${shortDate(p.since)}, so we can plan the next phase together. It takes about five minutes, and there are no wrong answers.`;
+ if(p.lastGoal){document.getElementById('lastg').textContent='“'+p.lastGoal+'”';document.getElementById('lastq').hidden=false}
+}
+// Test links from the companion app carry the details in the link (testing only).
+if(q.get('test')==='1')personalise({goals:(q.get('goals')||'').split(',').filter(Boolean),since:/^\d{4}-\d\d-\d\d$/.test(q.get('since')||'')?q.get('since'):''});
+else if(!ENDPOINT){personalise({name:'Sam',goals:['General Fitness']})} // preview: made-up sample client, no real data
+else if(client)fetch(ENDPOINT+'?client='+encodeURIComponent(client)).then(r=>r.ok?r.json():null).then(personalise).catch(()=>{});
+document.querySelectorAll('.scale').forEach(s=>{for(let i=+s.dataset.from;i<=+s.dataset.to;i++){const l=document.createElement('label');l.innerHTML=`<input type="radio" name="${s.dataset.name}" value="${i}"><span>${i}</span>`;s.append(l)}});
+const f=document.getElementById('f'),st=document.getElementById('st'),go=document.getElementById('go');
+// Year questions: shown in Nov, Dec and Jan, or with &review=year in the link
+const now=new Date(),mo=now.getMonth(),yearMode=/year/i.test(review)||mo>=10||mo===0,goalYear=mo===0?now.getFullYear():now.getFullYear()+1;
+if(yearMode){document.querySelectorAll('.yr').forEach(e=>e.hidden=false);document.querySelectorAll('.yy').forEach(e=>e.textContent=goalYear)}
+const steps=['s0','s1','s2','done'].map(id=>document.getElementById(id));let cur=0;
+function show(n,swipe){if(n===cur)return;const from=steps[cur],to=steps[n];if(swipe){from.hidden=true;from.style.opacity='';scrollTo(0,0);to.hidden=false;cur=n;return}from.classList.add('out');
+ setTimeout(()=>{from.hidden=true;from.classList.remove('out');scrollTo(0,0);to.hidden=false;cur=n;
+  const h=to.querySelector('.sec,h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}},220)}
+const LV=['Much less','Less','Same','More','Much more'];
+document.querySelectorAll('.dial').forEach(d=>{d.dataset.v='0';const out=d.querySelector('.dv'),bars=[...d.querySelectorAll('.dt b')],[m,p]=d.querySelectorAll('.db');
+ const draw=()=>{const v=+d.dataset.v;out.textContent=LV[v+2];m.disabled=v<=-2;p.disabled=v>=2;bars.forEach((b,i)=>{const k=i-2;b.className=k===0&&v===0?'mid':(v<0?(k<0&&k>=v):(k>0&&k<=v))?'on':(k===0?'mid':'')})};
+ d.querySelectorAll('.db').forEach(b=>b.onclick=()=>{d.dataset.v=String(Math.max(-2,Math.min(2,+d.dataset.v+ +b.dataset.d)));draw()});draw()});
+document.getElementById('addw').onclick=function(){const n=[...document.querySelectorAll('[name=win2],[name=win3]')].find(i=>i.hidden);if(n){n.hidden=false;n.focus()}if(!document.querySelector('[name=win2][hidden],[name=win3][hidden]'))this.hidden=true};
+document.getElementById('begin').onclick=()=>show(1);
+{let sx=0,sy=0,on=false,dx=0,live=false;const TH=90,A=document.getElementById('swa');
+const set=(x,y,t)=>{const p=Math.min(1,x/TH);A.style.transition=t?'transform .2s ease-out,opacity .2s ease-out,background .15s':'background .15s,border-color .15s';A.style.top=y+'px';A.style.transform=`translateX(${Math.min(x,TH)*.8}px)`;A.style.opacity=x?String(.4+.6*p):'0';A.classList.toggle('go',x>=TH);const e=steps[cur];e.style.transition=t?'opacity .2s ease-out':'none';e.style.opacity=x?String(1-.35*p):''};
+addEventListener('touchstart',e=>{const t=e.touches[0];on=e.touches.length===1&&(cur===1||cur===2)&&t.clientX<44;sx=t.clientX;sy=t.clientY;dx=0;live=false},{passive:true});
+addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0];dx=t.clientX-sx;const dy=Math.abs(t.clientY-sy);if(!live&&dy>Math.abs(dx)&&dy>10){on=false;return}if(dx>8)live=true;if(live){if(e.cancelable)e.preventDefault();set(Math.max(0,dx),sy)}},{passive:false});
+addEventListener('touchend',()=>{if(!on)return;on=false;if(!live)return;const go=dx>=TH;set(0,sy,1);if(go)show(cur-1,true)},{passive:true});
+addEventListener('touchcancel',()=>{if(live)set(0,sy,1);on=false},{passive:true})}
+
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(+b.dataset.go));
+f.addEventListener('change',e=>{if(e.target.name==='confidence')document.getElementById('whyw').hidden=+e.target.value>=9;if(e.target.name==='satisfaction'){const show=+e.target.value>=8;document.getElementById('recq').hidden=!show;document.getElementById('testq').hidden=!show;if(!show){document.getElementById('testimonial').value='';f.querySelector('[name=testok]').checked=false}if(!show)f.querySelectorAll('input[name=recommend]').forEach(i=>i.checked=false)}});
+f.addEventListener('submit',async e=>{e.preventDefault();if(f.website.value)return;
+ const d=new FormData(f),t=k=>(d.get(k)||'').toString().trim();
+ const data={client,review,lastGoal:(document.getElementById('lastq').hidden?'':document.getElementById('lastg').textContent.replace(/[“”]/g,'')),lastResult:t('lastres'),lastNote:t('lastnote'),satisfaction:t('satisfaction'),wins:[t('win1'),t('win2'),t('win3')].filter(Boolean),hard:t('hard'),afterFeel:t('afterfeel'),differently:t('differently'),testimonial:document.getElementById('testq').hidden?'':t('testimonial'),testimonialShare:!document.getElementById('testq').hidden&&!!f.querySelector('[name=testok]:checked'),more:[...document.querySelectorAll('.dial')].filter(e=>+e.dataset.v).map(e=>e.dataset.k+': '+LV[+e.dataset.v+2]),next:t('next'),confidence:t('confidence'),why:t('why'),support:t('support'),forward:t('forward'),days:t('days'),away:t('away'),recommend:t('recommend'),else:t('else'),year:yearMode?goalYear:null,yearGoals:yearMode?t('ygoals'):'',yearActions:yearMode?t('yactions'):''};
+ if(!data.lastResult&&!data.satisfaction&&!data.next&&!data.useful&&!data.wins.length){st.textContent='Answer at least one question first.';return}
+ go.disabled=true;st.textContent='Sending…';
+ try{
+  if(!ENDPOINT){await new Promise(r=>setTimeout(r,500));console.log('Preview only, not sent:',data);document.getElementById('donep').textContent='Preview only: nothing was sent. This works once the form is connected to Notion.'}
+  else{if(!client)throw new Error('This link is missing its client code. Ask Kavan for your personal link.');
+   const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false)throw new Error(j.error||'That didn\u2019t send. Please try again.')}
+  show(3)
+ }catch(err){st.textContent=err.message||'That didn\u2019t send. Please try again.';go.disabled=false}
+});
+})();
+</script>
+</body>
+</html>
