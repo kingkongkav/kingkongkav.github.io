@@ -71,6 +71,104 @@ export default {
       page_size: 1,
     }).then((r) => r.results[0] || null);
 
+    // Rich text from Notion, made safe to write back (plain text with formatting kept).
+    const rt = (arr) => (arr || []).map((t) => ({
+      type: "text",
+      text: { content: (t.plain_text || "").slice(0, 2000), link: t.href ? { url: t.href } : null },
+      annotations: t.annotations,
+    }));
+    const kids = async (id) => {
+      const out = [];
+      let cursor;
+      for (let i = 0; i < 5; i++) {
+        const r = await notion("blocks/" + id + "/children?page_size=100" + (cursor ? "&start_cursor=" + cursor : ""));
+        out.push(...r.results);
+        if (!r.has_more) break;
+        cursor = r.next_cursor;
+      }
+      return out;
+    };
+    // Copies the bullets under a heading (e.g. "Phase Goal" or "Goals & Motivation"), two levels deep.
+    const goalSection = async (pg, heading) => {
+      const blocks = await kids(pg.id);
+      const isHead = (b) => /^heading_[123]$/.test(b.type);
+      const start = blocks.findIndex((b) => isHead(b) && heading.test(rt(b[b.type].rich_text).map((t) => t.text.content).join("")));
+      if (start < 0) return [];
+      const copy = async (b, depth) => {
+        if (!["bulleted_list_item", "numbered_list_item", "to_do", "paragraph"].includes(b.type)) return null;
+        const out = { object: "block", type: b.type, [b.type]: { rich_text: rt(b[b.type].rich_text) } };
+        if (b.type === "to_do") out.to_do.checked = false;
+        if (b.has_children && depth < 2) {
+          const c = (await Promise.all((await kids(b.id)).map((x) => copy(x, depth + 1)))).filter(Boolean);
+          if (c.length) out[b.type].children = c;
+        }
+        return out;
+      };
+      const out = [];
+      for (const b of blocks.slice(start + 1)) {
+        if (isHead(b)) break;
+        if (b.type === "paragraph" && !b.has_children && !rt(b.paragraph.rich_text).length) continue;
+        if (b.type !== "bulleted_list_item" && b.type !== "numbered_list_item") continue;
+        const c = await copy(b, 1);
+        if (c) out.push(c);
+      }
+      return out;
+    };
+    // The new phase: Phase Goal (copied), the client's check-in answers, then the to-dos.
+    const nextPhase = (page, cur, checkin, d, Q, clean, goalBlocks) => {
+      const n = ((cur && cur.properties["Number"] && cur.properties["Number"].number) || 0) + 1;
+      const para = (t, bold) => ({ object: "block", type: "paragraph", paragraph: { rich_text: [{ text: { content: t }, annotations: { bold: !!bold } }] } });
+      const h2 = (t) => ({ object: "block", type: "heading_2", heading_2: { rich_text: [{ text: { content: t } }] } });
+      const li = (t) => ({ object: "block", type: "bulleted_list_item", bulleted_list_item: { rich_text: [{ text: { content: t.slice(0, 2000) } }] } });
+      const todo = (t) => ({ object: "block", type: "to_do", to_do: { rich_text: [{ text: { content: t } }], checked: false } });
+      const fromForm = [];
+      const add = (label, v) => { const s = clean(v); if (s) fromForm.push(li(label + ": " + s.replace(/\n+/g, " · "))); };
+      add("Next phase goal", d.next);
+      add("Goals for " + (d.year || "next year"), d.yearGoals);
+      add("Actions", d.yearActions);
+      add("Satisfaction (0 to 10)", d.satisfaction);
+      add("Confidence (1 to 10)", d.confidence);
+      add("What's behind the confidence", d.why);
+      add("Days a week", d.days);
+      add("Time away", d.away);
+      add("Support wanted", d.support);
+      add("More or less", d.more);
+      add("Harder than expected", d.hard);
+      add("After a session", d.afterFeel);
+      const cg = cur && cur.properties["Goal"] ? cur.properties["Goal"].multi_select.map((o) => ({ name: o.name })) : [];
+      const pageGoal = page.properties["Goal"] ? page.properties["Goal"].multi_select.map((o) => ({ name: o.name })) : [];
+      return {
+        parent: { database_id: PHASES_DB },
+        properties: {
+          "Phase": { title: [{ text: { content: firstName(page) + " · Phase " + n } }] },
+          "Client": { relation: [{ id: page.id }] },
+          "Number": { number: n },
+          "Status": { select: { name: "Planning" } },
+          "Goal": { multi_select: cur ? cg : pageGoal },
+        },
+        children: [
+          h2("Phase Goal"),
+          para(cur ? "Copied from the last phase. Update it after the review session." : "Copied from Goals & Motivation on the client page. Update it after the review session."),
+          ...(goalBlocks.length ? goalBlocks : [li("Primary goal:"), li("Secondary goal:"), li("Measure / timeline:"), li("Why this matters:")]),
+          h2("From the check-in"),
+          { object: "block", type: "paragraph", paragraph: { rich_text: [{ type: "mention", mention: { page: { id: checkin.id } } }] } },
+          ...(fromForm.length ? fromForm : [para("No planning answers this time.")]),
+          h2("Building this phase"),
+          para("Before the review session", true),
+          todo("Read their check-in"),
+          todo("Note one or two things to explore, in their own words"),
+          para("In the session", true),
+          todo("Talk through the check-in together"),
+          todo("Agree the goal and focus for the new phase"),
+          para("After the session", true),
+          todo("Fill in Phase Goal, Goal tags and Focus"),
+          todo("Update the program in Hevy"),
+          todo("Set Start and Weeks, and mark this phase Current"),
+          todo("Mark the old phase Done and set its End date"),
+        ].slice(0, 100),
+      };
+    };
+
     try {
       if (request.method === "GET") {
         const page = await getClient(new URL(request.url).searchParams.get("client"));
@@ -144,7 +242,7 @@ export default {
         if (extra.length) add("Other answers", extra.join("\n"));
 
         const cur = await phases(page, "Current");
-        await notion("pages", "POST", {
+        const checkin = await notion("pages", "POST", {
           parent: { database_id: CHECKINS_DB },
           properties: {
             "Check-in": { title: [{ text: { content: firstName(page) + " · " + today } }] },
@@ -164,33 +262,9 @@ export default {
           children: children.slice(0, 100),
         });
 
-        // Start the next phase (Planning) with its to-do list, unless one is already waiting.
+        // Start the next phase (Planning), unless one is already waiting.
         if (!(await phases(page, "Planning"))) {
-          const n = ((cur && cur.properties["Number"] && cur.properties["Number"].number) || 0) + 1;
-          const todo = (t) => ({ object: "block", type: "to_do", to_do: { rich_text: [{ text: { content: t } }], checked: false } });
-          const label = (t) => ({ object: "block", type: "paragraph", paragraph: { rich_text: [{ text: { content: t }, annotations: { bold: true } }] } });
-          await notion("pages", "POST", {
-            parent: { database_id: PHASES_DB },
-            properties: {
-              "Phase": { title: [{ text: { content: firstName(page) + " · Phase " + n } }] },
-              "Client": { relation: [{ id: page.id }] },
-              "Number": { number: n },
-              "Status": { select: { name: "Planning" } },
-            },
-            children: [
-              label("Before the review session"),
-              todo("Read their check-in"),
-              todo("Note one or two things to explore, in their own words"),
-              label("In the session"),
-              todo("Talk through the check-in together"),
-              todo("Agree the goal and focus for the new phase"),
-              label("After the session"),
-              todo("Fill in Goal and Focus on this phase"),
-              todo("Update the program in Hevy"),
-              todo("Set the Start date and mark this phase Current"),
-              todo("Mark the old phase Done and set its End date"),
-            ],
-          });
+          await notion("pages", "POST", nextPhase(page, cur, checkin, d, Q, clean, await goalSection(cur || page, cur ? /phase goal/i : /goals\s*&\s*motivation/i)));
         }
         return reply({ ok: true });
       }
