@@ -117,7 +117,8 @@ export default {
         }));
         const children = [];
         const add = (q, ans) => {
-          children.push({ object: "block", type: "heading_3", heading_3: { rich_text: [{ text: { content: q } }] } });
+          // A bold line, smaller than a heading (Notion's API offers headings 1 to 3 only).
+          children.push({ object: "block", type: "paragraph", paragraph: { rich_text: [{ text: { content: q }, annotations: { bold: true } }] } });
           children.push(...bullets(ans));
         };
         for (const [k, q] of Q) { const ans = clean(d[k]); if (ans) add(q, ans); }
