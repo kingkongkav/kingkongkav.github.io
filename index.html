@@ -12,8 +12,11 @@
   .bg{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100%,560px);aspect-ratio:851/1848;background:url(assets/gym.jpg) top center/100% auto no-repeat;-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent 100%);mask-image:linear-gradient(180deg,#000 60%,transparent 100%);image-rendering:pixelated;z-index:0;pointer-events:none}
   @media (min-width:561px){.bg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(180deg,#000 60%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(180deg,#000 60%,transparent 100%);mask-composite:intersect}}
   main{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:calc(min(100vw,560px) * .628) 24px 48px;box-sizing:border-box}
-  .kw{position:relative;margin-bottom:calc(min(100vw,560px) * .03)}
-  .kw::after{content:"";position:absolute;left:8%;right:8%;bottom:-4%;height:9%;border-radius:50%;background:radial-gradient(closest-side,#000a,transparent);z-index:-1}
+  .kw{position:relative;isolation:isolate;margin-bottom:calc(min(100vw,560px) * .03)}
+  /* Spotlight: a soft beam from above and a pool of light on the floor. */
+  .kw::before{content:"";position:absolute;left:-45%;right:-45%;top:-95%;bottom:-8%;clip-path:polygon(43% 0,57% 0,92% 100%,8% 100%);background:linear-gradient(180deg,#fff3e000,#fff3e00d 40%,#fff3e021 82%,#fff3e000);filter:blur(10px);z-index:-2;pointer-events:none}
+  .kw::after{content:"";position:absolute;left:-30%;right:-30%;bottom:-7%;height:16%;border-radius:50%;background:radial-gradient(closest-side,#fff3e04d,#fff3e01a 55%,transparent);z-index:-1}
+  .kw .sh{position:absolute;left:12%;right:12%;bottom:-2.5%;height:6%;border-radius:50%;background:radial-gradient(closest-side,#000b,transparent);z-index:-1}
   .kong{display:block;width:calc(min(100vw,560px) * .32);height:auto;image-rendering:pixelated}
   h1{font-family:"Newsreader",Georgia,serif;font-style:italic;font-weight:500;font-size:38px;margin:0}
   .line{width:1px;height:44px;margin:14px auto 14px;background:#ffffff33}
@@ -23,7 +26,7 @@
 <body>
 <div class="bg" aria-hidden="true"></div>
 <main>
-  <div class="kw"><img class="kong" src="assets/gorilla-night.gif" width="288" height="482" alt="Kav's pixel gorilla mascot in a OneCoach T-shirt"></div>
+  <div class="kw"><span class="sh" aria-hidden="true"></span><img class="kong" src="assets/gorilla-lit.gif" width="288" height="482" alt="Kav's pixel gorilla mascot in a OneCoach T-shirt"></div>
   <h1>Kav</h1>
   <div class="line"></div>
   <p>Coaching · Sydney</p>
