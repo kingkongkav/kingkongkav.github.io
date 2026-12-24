@@ -112,13 +112,13 @@ export default {
         // Answers kept as columns, or not shown in the body.
         const COLUMNS = ["client", "review", "lastResult", "satisfaction", "afterFeel", "next", "confidence", "days", "recommend", "testimonial", "testimonialShare", "year", "website"];
         const clean = (v) => (Array.isArray(v) ? v.filter(Boolean).map(String).join("\n") : v == null ? "" : String(v)).trim().slice(0, 2000);
-        const para = (s) => s.split(/\n+/).filter(Boolean).map((line) => ({
-          object: "block", type: "paragraph", paragraph: { rich_text: [{ text: { content: line.slice(0, 2000) } }] },
+        const bullets = (s) => s.split(/\n+/).filter(Boolean).map((line) => ({
+          object: "block", type: "bulleted_list_item", bulleted_list_item: { rich_text: [{ text: { content: line.slice(0, 2000) } }] },
         }));
         const children = [];
         const add = (q, ans) => {
           children.push({ object: "block", type: "heading_3", heading_3: { rich_text: [{ text: { content: q } }] } });
-          children.push(...para(ans));
+          children.push(...bullets(ans));
         };
         for (const [k, q] of Q) { const ans = clean(d[k]); if (ans) add(q, ans); }
         // Safety net: anything the Worker doesn't know yet still gets saved.
