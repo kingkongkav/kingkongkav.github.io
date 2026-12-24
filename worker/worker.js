@@ -9,6 +9,7 @@
 
 const CLIENTS_DB = "3d10da4d-970f-80f0-a5e4-f03513372db8";
 const CHECKINS_DB = "4400da4d-970f-814e-abcc-fad028052397";
+const PHASES_DB = "4400da4d-970f-810e-b1e6-c84c84ca81bb";
 const ALLOWED_ORIGINS = ["https://kingkongkav.com", "https://www.kingkongkav.com", "https://kingkongkav.github.io"];
 const NOTION_VERSION = "2022-06-28";
 
@@ -60,13 +61,28 @@ export default {
       return ((t && t.title.map((x) => x.plain_text).join("")) || "").trim().split(/\s+/)[0] || "";
     };
 
+    // The client's phases with a given status, newest first.
+    const phases = (page, status) => notion("databases/" + PHASES_DB + "/query", "POST", {
+      filter: { and: [
+        { property: "Client", relation: { contains: page.id } },
+        { property: "Status", select: { equals: status } },
+      ] },
+      sorts: [{ property: "Number", direction: "descending" }],
+      page_size: 1,
+    }).then((r) => r.results[0] || null);
+
     try {
       if (request.method === "GET") {
         const page = await getClient(new URL(request.url).searchParams.get("client"));
         if (!page) return reply({ ok: false, error: "Unknown client" }, 404);
         const p = page.properties;
-        const goals = (p["Goal"] && p["Goal"].multi_select || []).map((o) => o.name);
-        const since = (p["Last Program Update"] && p["Last Program Update"].date && p["Last Program Update"].date.start)
+        // Goals and dates come from the current phase; Clients is the fallback.
+        const cur = await phases(page, "Current");
+        const ph = cur ? cur.properties : {};
+        const phaseGoals = (ph["Goal"] && ph["Goal"].multi_select || []).map((o) => o.name);
+        const goals = phaseGoals.length ? phaseGoals : (p["Goal"] && p["Goal"].multi_select || []).map((o) => o.name);
+        const since = (ph["Start"] && ph["Start"].date && ph["Start"].date.start)
+          || (p["Last Program Update"] && p["Last Program Update"].date && p["Last Program Update"].date.start)
           || (p["Start Date"] && p["Start Date"].date && p["Start Date"].date.start) || "";
         const last = await notion("databases/" + CHECKINS_DB + "/query", "POST", {
           filter: { property: "Client", relation: { contains: page.id } },
@@ -127,11 +143,13 @@ export default {
         const extra = Object.keys(d).filter((k) => !known.has(k) && clean(d[k])).map((k) => k + ": " + clean(d[k]));
         if (extra.length) add("Other answers", extra.join("\n"));
 
+        const cur = await phases(page, "Current");
         await notion("pages", "POST", {
           parent: { database_id: CHECKINS_DB },
           properties: {
             "Check-in": { title: [{ text: { content: firstName(page) + " · " + today } }] },
             "Client": { relation: [{ id: page.id }] },
+            "Phase": { relation: cur ? [{ id: cur.id }] : [] },
             "Review": pick(/year/i.test(d.review || "") || clean(d.yearGoals) || clean(d.yearActions) ? "Year" : "Regular", ["Regular", "Year"]),
             "Last goal result": pick(d.lastResult, ["Nailed it", "Partly", "Not yet", "It changed"]),
             "Satisfaction": num(d.satisfaction),
@@ -145,6 +163,35 @@ export default {
           },
           children: children.slice(0, 100),
         });
+
+        // Start the next phase (Planning) with its to-do list, unless one is already waiting.
+        if (!(await phases(page, "Planning"))) {
+          const n = ((cur && cur.properties["Number"] && cur.properties["Number"].number) || 0) + 1;
+          const todo = (t) => ({ object: "block", type: "to_do", to_do: { rich_text: [{ text: { content: t } }], checked: false } });
+          const label = (t) => ({ object: "block", type: "paragraph", paragraph: { rich_text: [{ text: { content: t }, annotations: { bold: true } }] } });
+          await notion("pages", "POST", {
+            parent: { database_id: PHASES_DB },
+            properties: {
+              "Phase": { title: [{ text: { content: firstName(page) + " · Phase " + n } }] },
+              "Client": { relation: [{ id: page.id }] },
+              "Number": { number: n },
+              "Status": { select: { name: "Planning" } },
+            },
+            children: [
+              label("Before the review session"),
+              todo("Read their check-in"),
+              todo("Note one or two things to explore, in their own words"),
+              label("In the session"),
+              todo("Talk through the check-in together"),
+              todo("Agree the goal and focus for the new phase"),
+              label("After the session"),
+              todo("Fill in Goal and Focus on this phase"),
+              todo("Update the program in Hevy"),
+              todo("Set the Start date and mark this phase Current"),
+              todo("Mark the old phase Done and set its End date"),
+            ],
+          });
+        }
         return reply({ ok: true });
       }
 
