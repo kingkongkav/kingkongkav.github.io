@@ -445,6 +445,8 @@ input[type=text][hidden]{display:none!important}
 
 /* no grey iOS tap rectangle; press feedback follows each pill's own shape */
 *{-webkit-tap-highlight-color:transparent}
+/* Stop iPhone double-tap zoom on quick taps (dials, pills). Pinch zoom still works. */
+html,body,button,label,a,input,textarea,.dial,.dial *{touch-action:manipulation}
 .scale span,.chips span,.db,.dk,.addw,.backb,.begin .bc,.send button{transition:transform .12s ease,background-color .15s ease,border-color .15s ease}
 .scale label:active span,.chips label:active span{transform:scale(.94);background:#eef3f6}
 .db:active{background:#e3ebf0!important}
