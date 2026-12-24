@@ -37,7 +37,12 @@ export default {
         },
         body: body ? JSON.stringify(body) : undefined,
       });
-      if (!r.ok) throw new Error("Notion " + r.status);
+      if (!r.ok) {
+        // Shows in Cloudflare: checkin-api > Observability > Logs. No answers or keys are logged.
+        const err = await r.json().catch(() => ({}));
+        console.log("Notion error", r.status, err.code || "", err.message || "");
+        throw new Error("Notion " + r.status);
+      }
       return r.json();
     };
 
