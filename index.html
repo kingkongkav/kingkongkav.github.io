@@ -21,7 +21,7 @@
   .kw{position:relative;isolation:isolate;margin-bottom:calc(min(100vw,560px) * .09)}
   /* Spotlight: a soft beam from above and a pool of light on the floor. */
   .kw::before{content:"";position:absolute;left:-45%;right:-45%;top:-95%;bottom:-8%;clip-path:polygon(43% 0,57% 0,92% 100%,8% 100%);background:linear-gradient(180deg,#fff3e000,#fff3e003 40%,#fff3e008 85%,#fff3e000);filter:blur(16px);z-index:-2;pointer-events:none}
-  .kw::after{content:"";position:absolute;left:-30%;right:-30%;bottom:-7%;height:16%;border-radius:50%;background:radial-gradient(closest-side,#fff3e04d,#fff3e01a 55%,transparent);z-index:-1}
+  .kw::after{content:"";position:absolute;left:4%;right:4%;bottom:-7%;height:16%;border-radius:50%;background:radial-gradient(closest-side,#fff3e04d,#fff3e01a 55%,transparent);z-index:-1}
   .kw .sh{position:absolute;left:12%;right:12%;bottom:-2.5%;height:6%;border-radius:50%;background:radial-gradient(closest-side,#000b,transparent);z-index:-1}
   /* Cab, the assistant: 8-frame strips (591 × 717 frames, drawn at 3× so they stay sharp). Waves once, then idles. */
   .kong{display:block;width:calc(min(100vw,560px) * .46);margin-top:calc(min(100vw,560px) * -.02);filter:brightness(.88) saturate(.85) contrast(.96);aspect-ratio:591/717;background:url(assets/cab-wave.webp) 0 0/800% 100% no-repeat;animation:cab 1.2s steps(8,jump-none) .4s 1 both}
@@ -41,9 +41,9 @@
 <main>
   <div class="kw"><span class="sh" aria-hidden="true"></span><div class="kong" id="cab" role="img" aria-label="Cab, Kav's pixel gorilla assistant in glasses and a OneCoach T-shirt, waving"></div></div>
   <h1>Hi, I’m Cab.</h1>
-  <p class="sub">Coach Kavan’s digital assistant</p>
+  <p class="sub">Coach Kavan’s Digital Assistant</p>
   <div class="line"></div>
-  <p>Coaching · Sydney</p>
+  <p>Personalised Coaching · Sydney</p>
   <a class="cta" href="/parq/">Start your free consult</a>
 </main>
 <script>{const c=document.getElementById('cab');new Image().src='assets/cab-listen.webp';c.addEventListener('animationend',()=>c.classList.add('idle'),{once:true})}</script>
