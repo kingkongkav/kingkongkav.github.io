@@ -16,7 +16,7 @@
   .stage{--gap:20px;--bot:64px;--boxh:140px;--kb:calc(var(--bot) + var(--boxh) + 28px + env(safe-area-inset-bottom))}
   /* Cab walks in from the back of the room towards you */
   .kav{position:absolute;left:50%;bottom:calc(var(--kb) + 10%);width:46%;max-width:230px;transform:translateX(-50%) scale(.45);transform-origin:50% 100%;transition:transform 2.4s cubic-bezier(.3,.1,.3,1),bottom 2.4s cubic-bezier(.3,.1,.3,1);z-index:2}
-  .spr{display:block;width:100%;aspect-ratio:197/239;background:url(assets/kav-walk.png) 0 0/800% 100% no-repeat;animation:spr 1.2s steps(8,jump-none) infinite}
+  .spr{display:block;width:100%;aspect-ratio:197/239;background:url(assets/kav-walk.webp) 0 0/800% 100% no-repeat;animation:spr 1.2s steps(8,jump-none) infinite}
   @keyframes spr{to{background-position:100% 0}}
   .kav::after{content:"";position:absolute;left:12%;right:12%;bottom:-2%;height:6%;border-radius:50%;background:radial-gradient(closest-side,#000c,transparent);z-index:-1}
   .kav.here{transform:translateX(-50%) scale(1);bottom:var(--kb)}
@@ -47,6 +47,7 @@
   .ask button:disabled{background:#2c3644;color:#6c7688;border-color:#080c12;box-shadow:none}
   .tag{font-variant-ligatures:none;position:absolute;top:calc(12px + env(safe-area-inset-top));left:0;right:0;text-align:center;font:400 13px Pixel,ui-monospace,monospace;letter-spacing:.14em;color:#ffffffa6;text-shadow:0 1px 3px #000,0 0 8px #000a;z-index:3}
   .sr{position:absolute;left:-9999px}
+  .stage.kbmove,.stage.kbmove *{transition:none!important}
   .stage.kbd{--bot:12px;--kb:calc(var(--bot) + var(--boxh) + 22px)}
   .stage.kbd .box{bottom:var(--bot)}
   .stage.kbd .tag{display:none}
@@ -129,7 +130,7 @@
   .holo .h.flick{animation:flick .35s steps(2)}
   @keyframes flick{0%{opacity:.2}30%{opacity:.9}55%{opacity:.4}100%{opacity:1}}
   .holo .st{background-size:800% 100%;background-repeat:no-repeat}
-  .sit{position:absolute;left:0;top:0;background:url(assets/kav-sit.png) 0 0/1400% 100% no-repeat;pointer-events:none;z-index:1}
+  .sit{position:absolute;left:0;top:0;background:url(assets/kav-sit.webp) 0 0/1400% 100% no-repeat;pointer-events:none;z-index:1}
   @media (prefers-reduced-motion:reduce){.kav{transition:none}.next{animation:none}}
 </style>
 </head>
@@ -138,14 +139,14 @@
   <div class="room" id="room" aria-hidden="true">
     <div class="holo" id="holo"><img alt="" id="hbeam"><img alt="" class="h" id="hA"><img alt="" class="h" id="hB"></div>
   </div>
-  <p class="tag" id="tag">PROTOTYPE · SCENE 1 · GYM DOORS</p>
+  <p class="tag" id="tag">SCENE 1 · GYM DOORS</p>
   <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
   <div class="fade" id="fade" aria-hidden="true"></div>
   <section class="fin" id="fin" hidden>
     <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
     <p class="fin1">PAR-Q complete</p>
     <p class="fin2" id="fin2"></p>
-    <p class="fin3">Prototype: nothing has been sent yet.</p>
+    <p class="fin3">Your answers are with Kavan.</p>
   </section>
   <section class="card" id="card" aria-labelledby="cardh" hidden>
     <i class="g tl"></i><i class="g tr"></i><i class="g bl"></i><i class="g br"></i>
@@ -198,7 +199,7 @@ const S=[
   {t:"Hey! I'm Cab. Welcome to the gym."},
   {t:"I'm Kavan's assistant. Before you train with him, I'd love to get to know you. It takes about five minutes.",move:'clasp'},
   {t:"There are no right or wrong answers. Just be honest, and I'll pass it all to Kavan.",move:'shrug'},
-  {t:"First things first: what's your full name?",move:'thinking',ask:{key:'fullname',type:'text',ph:'First and last name',ac:'name',btn:"That's me",after:v=>{A.name=v.split(/\s+/)[0]}}},
+  {t:"First things first: what's your full name?",move:'thinking',ask:{key:'fullname',type:'text',ph:'Full name',ac:'name',btn:"That's me",after:v=>{A.name=v.split(/\s+/)[0]}}},
   {t:()=>`Nice to meet you, ${first()}! Come on, next stop is the front desk.`,next:true,move:'wink'}]},
  {tag:'SCENE 2 · FRONT DESK',room:'desk',lines:[
   {t:()=>`Here's the front desk, ${first()}. Just a few details so I can stay in touch.`,move:'tada'},
@@ -278,7 +279,7 @@ function showAsk(q){const f=$('ask'),n=$('nm'),t=$('ta'),area=q.type==='area';
   f.classList.toggle('area',area);n.hidden=area;t.hidden=!area;$('sp').hidden=!area;$('skip').hidden=!q.skip;
   if(!area){n.type=q.type==='dob'?'text':q.type;n.autocomplete=q.ac||'off';n.inputMode=q.type==='tel'?'tel':q.type==='email'?'email':q.type==='dob'?'numeric':'text'}
   const e=field(q);e.placeholder=q.ph||'';e.value=q.type==='dob'&&A.dob?A.dob.split('-').reverse().join(' / '):(A[q.key]||'');$('nml').textContent=full;$('nml').htmlFor=e.id;
-  $('go').textContent=q.btn||'OK';$('go').disabled=!e.value.trim();f.hidden=false;setTimeout(()=>e.focus(),50)}
+  $('go').textContent=q.btn||'OK';$('go').disabled=!e.value.trim();f.hidden=false;setTimeout(()=>e.focus({preventScroll:true}),50)}
 function btn(label,cls,fn){const b=document.createElement('button');b.type='button';if(cls)b.className=cls;b.textContent=label;b.onclick=e=>{e.stopPropagation();fn(b)};return b}
 function showOpts(q){const o=$('opts');o.innerHTML='';o.classList.toggle('col',!!q.col);o.setAttribute('aria-label',full);
   q.list.forEach(v=>o.appendChild(btn(v,'',()=>{A[q.key]=v;o.hidden=true;advance()})));o.hidden=false}
@@ -355,8 +356,8 @@ function sitDown(){if(seated)return;seated=true;
     let k=0;const next=()=>{put(k);if(k<13)setTimeout(next,SIT.d[k++]);else landed()};next()})})}
 // seated: Cab breathes on a loop; a nod or thumbs up plays once, then he goes back to breathing
 let seatEl=null,seatCur='breathe',seatF=0,seatT=null;const SEATD={breathe:[180,180,180,180,180,120,180,180]};
-['breathe','snod','sthumb','sexplain'].forEach(n=>{new Image().src='assets/kav-'+n+'.png'});
-function seatStrip(n){seatCur=n;seatF=0;seatEl.style.backgroundImage=`url(assets/kav-${n}.png)`;seatEl.style.backgroundPosition='0% 0'}
+['breathe','snod','sthumb','sexplain'].forEach(n=>{new Image().src='assets/kav-'+n+'.webp'});
+function seatStrip(n){seatCur=n;seatF=0;seatEl.style.backgroundImage=`url(assets/kav-${n}.webp)`;seatEl.style.backgroundPosition='0% 0'}
 function seatTick(){if(!seatEl)return;seatEl.style.backgroundPosition=(seatF/7*100)+'% 0';const d=(SEATD[seatCur]||[])[seatF]||150;
   seatF++;if(seatF>7){seatF=0;if(seatCur!=='breathe')seatStrip('breathe')}seatT=setTimeout(seatTick,d)}
 function seatMove(n){if(!seatEl||reduce)return;clearTimeout(seatT);seatStrip(n);seatTick()}
@@ -398,8 +399,8 @@ $('cardgo').addEventListener('click',async()=>{const b=$('cardgo'),note=$('cardn
   const c=$('card');c.classList.remove('on');setTimeout(()=>c.hidden=true,400);advance()});
 // Cab's moves: 8-frame strips from Kavan's sprite sheet. Each move plays to the end of its loop before the next starts.
 ['front-desk','lounge'].forEach(n=>{new Image().src='assets/'+n+'.jpg'});
-new Image().src='assets/kav-breathe.png';const sitImg=new Image();sitImg.src='assets/kav-sit.png';const sitReady=sitImg.decode?sitImg.decode().catch(()=>{}):Promise.resolve();
-const K={};['walk','wave','talk','listen','cheer','wink','thumbsup','shrug','tada','fingerwag','hips','clasp','thinking'].forEach(p=>{K[p]='assets/kav-'+p+'.png';new Image().src=K[p]});
+new Image().src='assets/kav-breathe.webp';const sitImg=new Image();sitImg.src='assets/kav-sit.webp';const sitReady=sitImg.decode?sitImg.decode().catch(()=>{}):Promise.resolve();
+const K={};['walk','wave','talk','listen','cheer','wink','thumbsup','shrug','tada','fingerwag','hips','clasp','thinking'].forEach(p=>{K[p]='assets/kav-'+p+'.webp';new Image().src=K[p]});
 const spr=$('kimg');let pose='walk',want=null,oneoff=false;
 function play(p,times){spr.style.animation='none';spr.style.backgroundImage='url('+K[p]+')';void spr.offsetWidth;
   spr.style.animation='spr 1.2s steps(8,jump-none) '+(times||'infinite');pose=p;oneoff=!!times}
@@ -430,22 +431,28 @@ const kav=$('kav');
 function enter(wave){play('walk');kav.classList.remove('here');void kav.offsetWidth;
   requestAnimationFrame(()=>requestAnimationFrame(()=>kav.classList.add('here')));
   setTimeout(()=>{kav.classList.add('settled');$('box').classList.add('on');busy=false;if(wave)act('wave');advance()},reduce?200:2400)}
-function nextScene(){if(S[sc+1]&&S[sc+1].stay){sc++;i=-1;$('tag').textContent='PROTOTYPE · '+S[sc].tag;return advance()}
+function nextScene(){if(S[sc+1]&&S[sc+1].stay){sc++;i=-1;$('tag').textContent=S[sc].tag;return advance()}
   busy=true;$('fade').classList.add('on');$('box').classList.remove('on');kav.classList.remove('settled');
-  setTimeout(()=>{sc++;i=-1;$('say').textContent='';$('tag').textContent='PROTOTYPE · '+S[sc].tag;
+  setTimeout(()=>{sc++;i=-1;$('say').textContent='';$('tag').textContent=S[sc].tag;
     if(seated&&S[sc].room&&S[sc].room!=='lounge')leaveLounge();
     $('room').className='room '+(S[sc].room||'');kav.style.transition='none';kav.classList.remove('here');void kav.offsetWidth;kav.style.transition='';
     $('fade').classList.remove('on');setTimeout(()=>enter(false),300)},700)}
 // ?scene=N opens at scene N, for testing
-{const q=+new URLSearchParams(location.search).get('scene');if(q>1&&q<=S.length){sc=q-1;$('tag').textContent='PROTOTYPE · '+S[sc].tag;let r=sc;while(!S[r].room)r--;$('room').className='room '+S[r].room}}
+{const q=+new URLSearchParams(location.search).get('scene');if(q>1&&q<=S.length){sc=q-1;$('tag').textContent=S[sc].tag;let r=sc;while(!S[r].room)r--;$('room').className='room '+S[r].room}}
 // When the keyboard opens, fit the scene into the space above it, so the box sits just over the keys
 const room=$('room'),vv=window.visualViewport;
 room.style.bottom='auto';room.style.height=innerHeight+'px';room.style.transition='top .25s';
-function fit(){if(!vv)return;const open=innerHeight-vv.height>120;
+// Keyboard: Safari scrolls the page and resizes in steps while the keyboard slides in, which made things jump.
+// So: one layout per frame, no slow transitions during the change, and the page itself never scrolls.
+let fitF=0,kbT=0;function unscroll(){const d=document.scrollingElement||document.documentElement;if(scrollY||d.scrollTop||document.body.scrollTop){scrollTo(0,0);d.scrollTop=0;document.body.scrollTop=0}}
+function fit(){cancelAnimationFrame(fitF);fitF=requestAnimationFrame(fitNow)}
+function fitNow(){if(!vv)return;unscroll();const open=innerHeight-vv.height>120;
+  if(open!==stage.classList.contains('kbd')||open){stage.classList.add('kbmove');clearTimeout(kbT);kbT=setTimeout(()=>stage.classList.remove('kbmove'),600)}
   stage.style.height=open?vv.height+'px':'';
   // keep the floor under Cab's feet: shift the room up by as much as the scene shrank, less the box moving down
-  room.style.top=open&&!seated?(vv.height-innerHeight+58)+'px':'';stage.style.transform=open?`translateY(${vv.offsetTop}px)`:'';stage.classList.toggle('kbd',open)}
+  room.style.top=open&&!seated?(vv.height-innerHeight+58)+'px':'';stage.style.transform=open&&vv.offsetTop>0?`translateY(${vv.offsetTop}px)`:'';stage.classList.toggle('kbd',open)}
 if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
+addEventListener('scroll',unscroll,{passive:true});document.addEventListener('focusin',fit);document.addEventListener('focusout',()=>setTimeout(fit,50))
 addEventListener('resize',()=>{if(!stage.classList.contains('kbd'))room.style.height=innerHeight+'px'});
 busy=true;enter(true);
 </script>
