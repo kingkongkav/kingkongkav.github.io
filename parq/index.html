@@ -100,6 +100,27 @@
   .card dd{margin:2px 0 0;font-size:16px;line-height:1.3}
   .card .foot{padding:12px 18px 16px;border-top:3px solid #c9b48e;display:flex;gap:10px;align-items:center}
   .card .foot small{flex:1;color:#7a6346;font-size:12px}
+  .card dt{display:flex;align-items:center;gap:8px}.card dt span{flex:1}
+  .card dd.none{color:#9a8566;font-style:italic}
+  .card .ed{appearance:none;border:2px solid #a8916a;background:#f6eedb;color:#5a3d22;font:700 13px Pixel,ui-monospace,monospace;padding:4px 10px;min-height:32px;border-radius:0}
+  .card .ed:active{background:#a96d43;color:#f8e8c8}
+  .edit{z-index:8}
+  .edit .eb{flex:1;overflow:auto;padding:12px 18px 14px;display:flex;flex-direction:column;gap:10px}
+  .edit .eb p{margin:0;font-size:15px;line-height:1.35;color:#5a4630}
+  .edit input,.edit textarea{width:100%;padding:8px 12px;border:3px solid #a8916a;border-radius:0;background:#fffaf0;color:#2b2116;font:400 18px Pixel,ui-monospace,monospace;font-variant-ligatures:none}
+  .edit input{height:46px}.edit textarea{height:110px;resize:none;font-size:17px;line-height:1.3}
+  .edit input:focus,.edit textarea:focus{outline:none;border-color:#7a5230}
+  .edit .picks{display:flex;flex-wrap:wrap;gap:6px}
+  .edit .pick{appearance:none;border:2px solid #a8916a;background:#f6eedb;color:#3b2a18;font:400 15px Pixel,ui-monospace,monospace;font-variant-ligatures:none;padding:6px 10px;min-height:40px;border-radius:0}
+  .edit .pick[aria-pressed=true]{background:#a96d43;color:#f8e8c8;border-color:#3a2110}
+  .edit .pick[aria-pressed=true]::before{content:"✓ "}
+  .edit .pick:disabled{opacity:.4}
+  .edit .q{padding-top:8px;border-top:2px solid #d8c7a2}.edit .q:first-child{border-top:0;padding-top:0}
+  .edit .err{color:#a3321f;font-size:14px;min-height:1em}
+  .card .btn.ghost{background:none;color:#5a3d22;border-color:#a8916a;box-shadow:none}
+  .back{position:absolute;top:-21px;right:18px;padding:5px 10px 6px;background:#2c3644;color:#c3cad6;border:3px solid #080c12;font:700 14px/1 Pixel,ui-monospace,monospace;letter-spacing:.04em;font-variant-ligatures:none;min-height:30px;cursor:pointer}
+  .back[hidden]{display:none}
+  .back:active{background:#aab4c6;color:#0e151d}
   .card .btn{background:#a96d43;color:#f8e8c8;border-color:#3a2110;box-shadow:inset 0 -3px 0 #7f4c2b,inset 0 3px 0 #c98b5c}
   /* closing panel, stone style like the chat box */
   .fin{position:absolute;left:28px;right:28px;top:calc(44px + env(safe-area-inset-top));z-index:4;text-align:center;padding:18px 18px 16px;
@@ -154,10 +175,17 @@
     <dl id="cardl"></dl>
     <div class="foot"><small id="cardnote">Tapping Looks right sends this to Kavan.</small><button class="btn" id="cardgo" type="button">Looks right</button></div>
   </section>
+  <section class="card edit" id="edit" role="dialog" aria-modal="true" aria-labelledby="edith" hidden>
+    <i class="g tl"></i><i class="g tr"></i><i class="g bl"></i><i class="g br"></i>
+    <h2 id="edith"></h2>
+    <div class="eb" id="editb"></div>
+    <div class="foot"><span style="flex:1"></span><button class="btn ghost" id="editno" type="button">Cancel</button><button class="btn" id="edityes" type="button">Save</button></div>
+  </section>
   <div class="kav" id="kav"><div id="kimg" class="spr" role="img" aria-label="Cab, a pixel gorilla in glasses and a OneCoach T-shirt"></div></div>
   <div class="box" id="box" role="dialog" aria-live="polite" aria-label="Cab says">
     <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
     <span class="who">Cab</span>
+    <button class="back" id="back" type="button" hidden aria-label="Back to the previous question">◀ Back</button>
     <p class="say" id="say"></p>
     <form class="ask" id="ask" hidden>
       <label for="nm" id="nml" class="sr">Your answer</label>
@@ -266,7 +294,7 @@ function txt(l){return typeof l.t==='function'?l.t():l.t}
 const box=$('box'),stage=$('stage');
 function sizeBox(){requestAnimationFrame(()=>{stage.style.setProperty('--boxh',Math.max(140,box.offsetHeight)+'px');
 })}
-function type(text){full=text;typing=true;talked=oneoff?MAXTALK:0;settle();   // a line's own move (wave, clasp…) counts as its gesture
+function type(text){full=text;typing=true;backBtn();talked=oneoff?MAXTALK:0;settle();   // a line's own move (wave, clasp…) counts as its gesture
 $('next').hidden=true;$('say').textContent='';
   if(reduce){$('say').textContent=text;return done()}
   let k=0;clearInterval(timer);timer=setInterval(()=>{$('say').textContent=text.slice(0,++k);if(k>=text.length)done()},28)}
@@ -373,7 +401,12 @@ function showCard(){const d=$('cardl');d.innerHTML='';$('cardh').textContent=`${
     ['Goals',fmt((A.goals||[]).map(v=>v==='Other'?A.goalsOther:v))],['Success in 3 months',A.success],['Day to day',A.activity],
     ['Energy',A.energy&&A.energy+' out of 5'],['Sleep',A.sleep&&A.sleep+' out of 5'],['Trained with a PT before',A.ptBefore],
     ['What you enjoyed',A.ptEnjoyed],['Hope will be different',A.different],['Anything else',A.anythingElse]];
-  rows.filter(r=>r[1]).forEach(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;d.append(dt,dd)});
+  const KEYS={'Name':'fullname','Phone':'phone','Email':'email','Birthday':'dob','Gender':'gender','Health check':'health','Exercise now':'routine','Enjoys':'enjoy','Confidence':'confidence',
+    'Goals':'goals','Success in 3 months':'success','Day to day':'activity','Energy':'energy','Sleep':'sleep','Trained with a PT before':'ptBefore','What you enjoyed':'ptEnjoyed','Hope will be different':'different','Anything else':'anythingElse'};
+  rows.filter(r=>r[1]||(['success','different','anythingElse'].includes(KEYS[r[0]]))||(KEYS[r[0]]==='ptEnjoyed'&&A.ptBefore==='Yes')).forEach(([k,v])=>{
+    const dt=document.createElement('dt'),dd=document.createElement('dd'),sp=document.createElement('span');sp.textContent=k;
+    const e=document.createElement('button');e.type='button';e.className='ed';e.textContent='Edit';e.setAttribute('aria-label','Edit '+k);e.onclick=()=>openEdit(KEYS[k],k);
+    dt.append(sp,e);if(v)dd.textContent=v;else{dd.textContent='Not answered';dd.className='none'}d.append(dt,dd)});
   const c=$('card');c.hidden=false;requestAnimationFrame(()=>c.classList.add('on'));setTimeout(()=>$('cardgo').focus(),400)}
 // Google Form: answers go to Kavan's "Client Form Responses" sheet
 const GF='https://docs.google.com/forms/d/e/1FAIpQLSeCuJ9f8SLF8ut_n6HNa0JDBJSgwQix0eluG2UJ7Isy3l1zAQ/formResponse';
@@ -427,6 +460,46 @@ function settle(){const p=canTalk()?'talk':'listen';if(oneoff)return;if(p===pose
 spr.addEventListener('animationiteration',()=>{if(pose==='talk'){talked++;lastTalk=performance.now();want=null;play('listen');return}if(want){const p=want;want=null;play(p)}});
 spr.addEventListener('animationend',()=>{oneoff=false;lastTalk=performance.now();play('listen')});
 // Cab walks in from the back of the room, then waves
+// ---- Edit from the card: a popup with the current answer and Save
+function lineFor(k){for(const sc_ of S)for(const l of sc_.lines){const q=l.ask||l.opts||l.multi||l.scale;if(q&&q.key===k)return l}}
+function dobFmt(el,e){if((e.inputType||'').startsWith('delete'))return;const d=el.value.replace(/\D/g,'').slice(0,8);el.value=[d.slice(0,2),d.slice(2,4),d.slice(4)].filter(Boolean).join(' / ')+(d.length===2||d.length===4?' / ':'')}
+const mk=(tag,props={})=>Object.assign(document.createElement(tag),props);
+function picker(list,cur,multi,max){const w=mk('div',{className:'picks'}),sel=new Set(multi?cur||[]:cur!=null?[cur]:[]);w.setAttribute('role','group');
+  const sync=()=>{[...w.children].forEach(b=>{const on=sel.has(b.dataset.v);b.setAttribute('aria-pressed',on);b.disabled=multi&&max&&!on&&sel.size>=max});w.onchange?.()};
+  list.forEach(v=>{const b=mk('button',{type:'button',className:'pick',textContent:String(v)});b.dataset.v=String(v);
+    b.onclick=()=>{if(multi){sel.has(b.dataset.v)?sel.delete(b.dataset.v):sel.add(b.dataset.v)}else{sel.clear();sel.add(b.dataset.v)}sync()};w.appendChild(b)});
+  w.val=()=>multi?list.map(String).filter(v=>sel.has(v)):[...sel][0];setTimeout(sync);return w}
+let saveEdit=null;
+function openEdit(k,label){const b=$('editb');b.innerHTML='';$('edith').textContent=label;const err=mk('p',{className:'err'});
+  const otherBox=(key,show)=>{const t=mk('input',{type:'text',value:A[key]||'',placeholder:'In your own words',maxLength:80});t.hidden=!show;return t};
+  if(k==='health'){const ps=[];
+    for(let n=1;n<=7;n++){const l=lineFor('apss'+n),q=mk('div',{className:'q'});q.append(mk('p',{textContent:txt(l)}));const pk=picker(l.opts.list,A['apss'+n]);q.append(pk);b.append(q);ps.push(pk)}
+    const more=mk('textarea',{value:A.healthMore||'',maxLength:600,placeholder:'If any answer is Yes or Unsure, tell me a little more (optional)'});b.append(more);
+    saveEdit=()=>{if(ps.some(p=>!p.val()))return 'Please answer each question.';ps.forEach((p,n)=>A['apss'+(n+1)]=p.val());A.healthMore=more.value.trim();return true}}
+  else{const l=lineFor(k),q=l.ask||l.opts||l.multi||l.scale;
+    if(k!=='fullname')b.append(mk('p',{textContent:txt(l)}));
+    if(l.ask){const area=q.type==='area',f=mk(area?'textarea':'input',{maxLength:area?600:80,placeholder:q.ph||''});
+      if(!area){f.type=q.type==='dob'?'text':q.type;f.autocomplete=q.ac||'off';f.inputMode=q.type==='tel'?'tel':q.type==='email'?'email':q.type==='dob'?'numeric':'text'}
+      f.value=q.type==='dob'&&A.dob?A.dob.split('-').reverse().join(' / '):(A[k]||'');if(q.type==='dob')f.addEventListener('input',e=>dobFmt(f,e));b.append(f);setTimeout(()=>f.focus({preventScroll:true}),350);
+      saveEdit=()=>{const v=f.value.trim();if(!v&&q.skip){A[k]='';return true}const r=ok[k]?ok[k](v):(v.length>0||'Type a few words.');if(r!==true)return r;A[k]=q.keep?q.keep(v):v;q.after?.(v);return true}}
+    else if(l.opts||l.multi){const multi=!!l.multi,ok_=k==='gender'?'genderOther':k==='enjoy'?'enjoyOther':k==='goals'?'goalsOther':null;
+      const pk=picker(q.list,A[k],multi,q.max),ot=ok_&&otherBox(ok_,multi?(A[k]||[]).includes('Other'):A[k]==='Other');b.append(pk);if(ot)b.append(ot);
+      if(ot)pk.onchange=()=>{const v=pk.val();ot.hidden=!(multi?v.includes('Other'):v==='Other')};
+      saveEdit=()=>{const v=pk.val();if(!v||(multi&&!v.length))return multi?'Pick at least one.':'Pick one.';A[k]=v;if(ot)A[ok_]=ot.hidden?'':ot.value.trim();
+        if(k==='ptBefore'&&v!=='Yes')A.ptEnjoyed='';return true}}
+    else{const pk=picker([1,2,3,4,5],A[k]!=null?String(A[k]):null);b.append(mk('p',{textContent:'1 · '+q.lo+'   →   5 · '+q.hi}),pk);
+      saveEdit=()=>{const v=pk.val();if(!v)return 'Pick a number.';A[k]=+v;return true}}}
+  b.append(err);$('edityes').onclick=()=>{const r=saveEdit();if(r!==true){err.textContent=r;return}closeEdit();showCard()};
+  const e=$('edit');e.hidden=false;requestAnimationFrame(()=>e.classList.add('on'))}
+function closeEdit(){const e=$('edit');e.classList.remove('on');document.activeElement?.blur();setTimeout(()=>e.hidden=true,400)}
+$('editno').addEventListener('click',closeEdit);
+// ---- Back: return to the previous question in the same room (scenes that share a room run on without a fade)
+const isQ=l=>l&&(l.ask||l.opts||l.multi||l.scale);
+function prevQ(){let s0=sc;while(s0>0&&S[s0].stay)s0--;let a=sc,b=i-1;
+  for(;;){if(b<0){if(a<=s0)return null;a--;b=S[a].lines.length-1;continue}const l=S[a].lines[b];if(isQ(l)&&(!l.only||l.only()))return [a,b];b--}}
+function backBtn(){$('back').hidden=!(isQ(L())&&prevQ()&&!busy)}
+$('back').addEventListener('click',e=>{e.stopPropagation();const t=prevQ();if(!t||busy)return;clearInterval(timer);typing=false;hideAll();$('nm').blur();$('ta').blur();
+  [sc,i]=t;$('tag').textContent=S[sc].tag;if(inLounge()){const h=L().holo;setHolo((typeof h==='function'?h():h)||'idle')}type(txt(L()))});
 const kav=$('kav');
 function enter(wave){play('walk');kav.classList.remove('here');void kav.offsetWidth;
   requestAnimationFrame(()=>requestAnimationFrame(()=>kav.classList.add('here')));
