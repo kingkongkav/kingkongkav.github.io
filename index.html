@@ -21,7 +21,13 @@
   .kw::before{content:"";position:absolute;left:-45%;right:-45%;top:-95%;bottom:-8%;clip-path:polygon(43% 0,57% 0,92% 100%,8% 100%);background:linear-gradient(180deg,#fff3e000,#fff3e003 40%,#fff3e008 85%,#fff3e000);filter:blur(16px);z-index:-2;pointer-events:none}
   .kw::after{content:"";position:absolute;left:-30%;right:-30%;bottom:-7%;height:16%;border-radius:50%;background:radial-gradient(closest-side,#fff3e04d,#fff3e01a 55%,transparent);z-index:-1}
   .kw .sh{position:absolute;left:12%;right:12%;bottom:-2.5%;height:6%;border-radius:50%;background:radial-gradient(closest-side,#000b,transparent);z-index:-1}
-  .kong{display:block;width:calc(min(100vw,560px) * .32);height:auto;image-rendering:pixelated}
+  /* Cab, the assistant: 8-frame strips (591 × 717 frames, drawn at 3× so they stay sharp). Waves once, then idles. */
+  .kong{display:block;width:calc(min(100vw,560px) * .46);margin-top:calc(min(100vw,560px) * -.02);filter:brightness(.88) saturate(.85) contrast(.96);aspect-ratio:591/717;background:url(assets/cab-wave.webp) 0 0/800% 100% no-repeat;animation:cab 1.2s steps(8,jump-none) .4s 1 both}
+  .kong.idle{background-image:url(assets/cab-listen.webp);animation:cab 1.2s steps(8,jump-none) infinite}
+  @keyframes cab{from{background-position:0 0}to{background-position:100% 0}}
+  @media (prefers-reduced-motion:reduce){.kong,.kong.idle{animation:none;background-image:url(assets/cab-listen.webp)}}
+  .cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:34px;padding:0 34px;border:1px solid #ffffffb3;border-radius:999px;color:#f6f4ef;text-decoration:none;font-size:12px;letter-spacing:.2em;text-transform:uppercase;transition:background .2s,color .2s}
+  .cta:hover,.cta:focus-visible{background:#f6f4ef;color:#0e151d;outline:none}
   h1{font-family:"Newsreader",Georgia,serif;font-style:italic;font-weight:500;font-size:38px;margin:0;color:#f6f4ef}
   .line{width:1px;height:44px;margin:14px auto 14px;background:#ffffff33}
   p{font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin:0;color:#ffffffa6}
@@ -30,10 +36,12 @@
 <body>
 <div class="scene" aria-hidden="true"><div class="bg"></div></div>
 <main>
-  <div class="kw"><span class="sh" aria-hidden="true"></span><img class="kong" src="assets/gorilla-room.gif" width="288" height="482" alt="Kav's pixel gorilla mascot in a OneCoach T-shirt"></div>
+  <div class="kw"><span class="sh" aria-hidden="true"></span><div class="kong" id="cab" role="img" aria-label="Cab, Kav's pixel gorilla assistant in glasses and a OneCoach T-shirt, waving"></div></div>
   <h1>Kav</h1>
   <div class="line"></div>
   <p>Coaching · Sydney</p>
+  <a class="cta" href="/parq/">Start your free consult</a>
 </main>
+<script>{const c=document.getElementById('cab');new Image().src='assets/cab-listen.webp';c.addEventListener('animationend',()=>c.classList.add('idle'),{once:true})}</script>
 </body>
 </html>
