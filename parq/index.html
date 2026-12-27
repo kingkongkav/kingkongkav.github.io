@@ -8,7 +8,7 @@
 <style>
   *,*::placeholder{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-variant-ligatures:none;font-feature-settings:'liga' 0,'clig' 0}
   html,body{margin:0;height:100%;background:#0e151d;color:#f6f4ef;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden;touch-action:manipulation}
-  .stage{position:fixed;top:0;left:0;right:0;height:100%;max-width:560px;margin:0 auto;overflow:hidden}
+  .stage{position:relative;height:100%;max-width:560px;margin:0 auto;overflow:hidden}
   /* The room: the gym photo, showing the floor where Cab walks */
   .room{position:absolute;inset:0;background:#0e151d url(assets/gym-tint.jpg) center 18%/cover no-repeat;image-rendering:pixelated}
   .room::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0e111600 55%,#0e1116cc 82%,#0e1116 100%)}
@@ -18,7 +18,8 @@
   .kav{position:absolute;left:50%;bottom:calc(var(--kb) + 10%);width:46%;max-width:230px;transform:translateX(-50%) scale(.45);transform-origin:50% 100%;transition:transform 2.4s cubic-bezier(.3,.1,.3,1),bottom 2.4s cubic-bezier(.3,.1,.3,1);z-index:2}
   .spr{display:block;width:100%;aspect-ratio:197/239;background:url(assets/kav-walk.webp) 0 0/800% 100% no-repeat;animation:spr 1.2s steps(8,jump-none) infinite}
   @keyframes spr{to{background-position:100% 0}}
-  .kav::after{content:"";position:absolute;left:12%;right:12%;bottom:-2%;height:6%;border-radius:50%;background:radial-gradient(closest-side,#000c,transparent);z-index:-1}
+  .kav,.box{will-change:transform}
+.kav::after{content:"";position:absolute;left:12%;right:12%;bottom:-2%;height:6%;border-radius:50%;background:radial-gradient(closest-side,#000c,transparent);z-index:-1}
   .kav.here{transform:translateX(-50%) scale(1);bottom:var(--kb)}
   .kav.here.settled{transition:bottom .3s ease}
   /* UI in the style of Kavan's pixel UI kit: square pixel borders, gold frame, wood name plate */
@@ -384,7 +385,7 @@ function sitDown(){if(seated)return;seated=true;
     let k=0;const next=()=>{put(k);if(k<13)setTimeout(next,SIT.d[k++]);else landed()};next()})})}
 // seated: Cab breathes on a loop; a nod or thumbs up plays once, then he goes back to breathing
 let seatEl=null,seatCur='breathe',seatF=0,seatT=null;const SEATD={breathe:[180,180,180,180,180,120,180,180]};
-['breathe','snod','sthumb','sexplain'].forEach(n=>{new Image().src='assets/kav-'+n+'.webp'});
+['breathe','snod','sthumb','sexplain'].forEach(n=>hold('assets/kav-'+n+'.webp'));
 function seatStrip(n){seatCur=n;seatF=0;seatEl.style.backgroundImage=`url(assets/kav-${n}.webp)`;seatEl.style.backgroundPosition='0% 0'}
 function seatTick(){if(!seatEl)return;seatEl.style.backgroundPosition=(seatF/7*100)+'% 0';const d=(SEATD[seatCur]||[])[seatF]||150;
   seatF++;if(seatF>7){seatF=0;if(seatCur!=='breathe')seatStrip('breathe')}seatT=setTimeout(seatTick,d)}
@@ -433,7 +434,9 @@ $('cardgo').addEventListener('click',async()=>{const b=$('cardgo'),note=$('cardn
 // Cab's moves: 8-frame strips from Kavan's sprite sheet. Each move plays to the end of its loop before the next starts.
 ['front-desk','lounge'].forEach(n=>{new Image().src='assets/'+n+'.jpg'});
 new Image().src='assets/kav-breathe.webp';const sitImg=new Image();sitImg.src='assets/kav-sit.webp';const sitReady=sitImg.decode?sitImg.decode().catch(()=>{}):Promise.resolve();
-const K={};['walk','wave','talk','listen','cheer','wink','thumbsup','shrug','tada','fingerwag','hips','clasp','thinking'].forEach(p=>{K[p]='assets/kav-'+p+'.webp';new Image().src=K[p]});
+// Keep every pose decoded in memory, so swapping poses never shows a blank frame (Safari flashed while re-decoding)
+function hold(src){const im=new Image();im.src=src;im.decode?.().catch(()=>{});(self.KEEP||(self.KEEP=[])).push(im);return im}
+const K={};['walk','wave','talk','listen','cheer','wink','thumbsup','shrug','tada','fingerwag','hips','clasp','thinking'].forEach(p=>{K[p]='assets/kav-'+p+'.webp';hold(K[p])});
 const spr=$('kimg');let pose='walk',want=null,oneoff=false;
 function play(p,times){spr.style.animation='none';spr.style.backgroundImage='url('+K[p]+')';void spr.offsetWidth;
   spr.style.animation='spr 1.2s steps(8,jump-none) '+(times||'infinite');pose=p;oneoff=!!times}
