@@ -18,7 +18,7 @@
   .kav{position:absolute;left:50%;bottom:calc(var(--kb) + 10%);width:46%;max-width:230px;transform:translateX(-50%) scale(.45);transform-origin:50% 100%;transition:transform 2.4s cubic-bezier(.3,.1,.3,1),bottom 2.4s cubic-bezier(.3,.1,.3,1);z-index:2}
   .spr{display:block;width:100%;aspect-ratio:197/239;background:url(assets/kav-walk.webp) 0 0/800% 100% no-repeat;animation:spr 1.2s steps(8,jump-none) infinite}
   @keyframes spr{to{background-position:100% 0}}
-  .kav,.box{will-change:transform}
+  .kav,.box,.sit,.holo{will-change:transform}
 .kav::after{content:"";position:absolute;left:12%;right:12%;bottom:-2%;height:6%;border-radius:50%;background:radial-gradient(closest-side,#000c,transparent);z-index:-1}
   .kav.here{transform:translateX(-50%) scale(1);bottom:var(--kb)}
   .kav.here.settled{transition:bottom .3s ease}
@@ -352,7 +352,7 @@ function hset(img,n){if(reduce){img.src='data:image/gif;base64,R0lGODlhAQABAAAAA
 function placeHolo(){const rr=room.getBoundingClientRect(),s_=Math.max(rr.width/707,rr.height/1536),ox=(rr.width-707*s_)/2,oy=(rr.height-1536*s_)*.18;
   Object.assign(holo.style,{left:ox+1*s_+'px',top:oy+330*s_+'px',width:180*s_+'px',height:360*s_+'px'})}
 function startHolo(){if(holo.classList.contains('on'))return;placeHolo();
-  if(!hPre){hPre=true;['beam','idle',...Object.values(HOLO),...Object.values(EX),'conf1','conf2','conf3','conf4','conf5'].forEach(n=>{new Image().src=hsrc(n)})}
+  if(!hPre){hPre=true;['beam','idle',...Object.values(HOLO),...Object.values(EX),'conf1','conf2','conf3','conf4','conf5'].forEach(n=>hold(hsrc(n)))}
   hset($('hbeam'),'beam');holo.classList.add('on');if(!hNow)setHolo('idle')}
 // swap pictures with a short fade and flicker; the beam underneath never stops
 function setHolo(n){if(!inLounge())return;startHolo();if(n===hNow)return;hNow=n;
@@ -364,7 +364,7 @@ addEventListener('resize',()=>{if(holo.classList.contains('on'))placeHolo()});
 // The jump comes from Kavan's own GIF (kav-sit.png, 14 frames). It starts where Cab stands and lands on the round table;
 // in between, the frames blend from one to the other, following the GIF's own path.
 const SIT={d:[140,90,90,90,90,70,70,80,80,90,100,120,160],bot:[859,860,862,860,860,827,754,666,643,630,624,629,632,632]};
-let seated=false;
+let seated=false,tableY=0;
 function sitDown(){if(seated)return;seated=true;
   const kr=kav.getBoundingClientRect(),rr=room.getBoundingClientRect(),hK=kr.height*226/239;
   const fA={x:kr.left+kr.width*99.6/197-rr.left,y:kr.top+kr.height*235/239-rr.top},sA=hK/375;
@@ -378,6 +378,7 @@ function sitDown(){if(seated)return;seated=true;
     el.style.cssText=`left:${x+s*224}px;top:${y+s*466}px;width:${265*s}px;height:${397*s}px;background-position:${k/13*100}% 0`};
   // the box now starts just below the table (the table and stools end at y≈700 on the picture)
   stage.style.setProperty('--boxtop',(rr.top-stage.getBoundingClientRect().top+TB.y-SEATDY*sB+712*sB+24)+'px');
+  tableY=TB.y-SEATDY*sB+712*sB; // bottom of the table and stools, in room pixels (used when the keyboard is open)
   sitReady.then(()=>{put(0);requestAnimationFrame(()=>{kav.style.visibility='hidden';
     const landed=()=>{seatEl=el;el.style.backgroundSize='800% 100%';seatStrip('breathe');if(!reduce)seatTick();const st=stage.getBoundingClientRect(),bottom=box.getBoundingClientRect().bottom-st.top;
       stage.style.setProperty('--span',Math.max(140,bottom-parseFloat(stage.style.getPropertyValue('--boxtop')))+'px');stage.classList.add('top');sizeBox()};
@@ -432,7 +433,7 @@ $('cardgo').addEventListener('click',async()=>{const b=$('cardgo'),note=$('cardn
       note.textContent="Couldn't send that. Check your connection and tap again.";return}}
   const c=$('card');c.classList.remove('on');setTimeout(()=>c.hidden=true,400);advance()});
 // Cab's moves: 8-frame strips from Kavan's sprite sheet. Each move plays to the end of its loop before the next starts.
-['front-desk','lounge'].forEach(n=>{new Image().src='assets/'+n+'.jpg'});
+['front-desk','lounge'].forEach(n=>hold('assets/'+n+'.jpg'));
 new Image().src='assets/kav-breathe.webp';const sitImg=new Image();sitImg.src='assets/kav-sit.webp';const sitReady=sitImg.decode?sitImg.decode().catch(()=>{}):Promise.resolve();
 // Keep every pose decoded in memory, so swapping poses never shows a blank frame (Safari flashed while re-decoding)
 function hold(src){const im=new Image();im.src=src;im.decode?.().catch(()=>{});(self.KEEP||(self.KEEP=[])).push(im);return im}
@@ -527,8 +528,10 @@ function fitNow(){if(!vv)return;const open=innerHeight-vv.height>120;
   if(open!==stage.classList.contains('kbd')||open){stage.classList.add('kbmove');clearTimeout(kbT);kbT=setTimeout(()=>stage.classList.remove('kbmove'),600)}
   stage.style.height=open?vv.height+'px':'';
   // keep the floor under Cab's feet: shift the room up by as much as the scene shrank, less the box moving down
-  room.style.top=open&&!seated?(vv.height-innerHeight+58)+'px':'';stage.style.transform=open&&vv.offsetTop>0?`translateY(${vv.offsetTop}px)`:'';stage.classList.toggle('kbd',open)}
+  // standing: keep the floor under Cab's feet. Seated (lounge): lift the room so the table, with Cab on it, sits just above the box
+  room.style.top=!open?'':!seated?(vv.height-innerHeight+58)+'px':Math.min(0,vv.height-12-box.offsetHeight-10-tableY)+'px';stage.style.transform=open&&vv.offsetTop>0?`translateY(${vv.offsetTop}px)`:'';stage.classList.toggle('kbd',open)}
 if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
+if(self.ResizeObserver)new ResizeObserver(()=>{if(stage.classList.contains('kbd'))fit()}).observe(box);
 document.addEventListener('focusin',fit);document.addEventListener('focusout',()=>setTimeout(fit,50))
 addEventListener('resize',()=>{if(!stage.classList.contains('kbd'))room.style.height=innerHeight+'px'});
 busy=true;enter(true);
