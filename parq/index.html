@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>Meet Cab · PAR-Q</title>
+<style>
+  *,*::placeholder{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-variant-ligatures:none;font-feature-settings:'liga' 0,'clig' 0}
+  html,body{margin:0;height:100%;background:#0e151d;color:#f6f4ef;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden;touch-action:manipulation}
+  .stage{position:relative;height:100%;max-width:560px;margin:0 auto;overflow:hidden}
+  /* The room: the gym photo, showing the floor where Cab walks */
+  .room{position:absolute;inset:0;background:#0e151d url(assets/gym-tint.jpg) center 18%/cover no-repeat;image-rendering:pixelated}
+  .room::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0e111600 55%,#0e1116cc 82%,#0e1116 100%)}
+  /* Layout: the dialogue box has a fixed height, so Cab always stands the same distance above it */
+  .stage{--gap:20px;--bot:64px;--boxh:140px;--kb:calc(var(--bot) + var(--boxh) + 28px + env(safe-area-inset-bottom))}
+  /* Cab walks in from the back of the room towards you */
+  .kav{position:absolute;left:50%;bottom:calc(var(--kb) + 10%);width:46%;max-width:230px;transform:translateX(-50%) scale(.45);transform-origin:50% 100%;transition:transform 2.4s cubic-bezier(.3,.1,.3,1),bottom 2.4s cubic-bezier(.3,.1,.3,1);z-index:2}
+  .spr{display:block;width:100%;aspect-ratio:197/239;background:url(assets/kav-walk.png) 0 0/800% 100% no-repeat;animation:spr 1.2s steps(8,jump-none) infinite}
+  @keyframes spr{to{background-position:100% 0}}
+  .kav::after{content:"";position:absolute;left:12%;right:12%;bottom:-2%;height:6%;border-radius:50%;background:radial-gradient(closest-side,#000c,transparent);z-index:-1}
+  .kav.here{transform:translateX(-50%) scale(1);bottom:var(--kb)}
+  .kav.here.settled{transition:bottom .3s ease}
+  /* UI in the style of Kavan's pixel UI kit: square pixel borders, gold frame, wood name plate */
+  @font-face{font-family:Pixel;src:url(assets/pixelify-sans-latin-400-normal.woff2) format("woff2");font-weight:400}
+  @font-face{font-family:Pixel;src:url(assets/pixelify-sans-latin-700-normal.woff2) format("woff2");font-weight:700}
+  .box{position:absolute;left:var(--gap);right:var(--gap);bottom:calc(var(--bot) + env(safe-area-inset-bottom));min-height:140px;z-index:3;padding:20px 20px 14px;
+    background:#121a24f5;border:3px solid #7f8ba1;box-shadow:0 0 0 3px #080c12,inset 0 0 0 3px #121a24,inset 0 0 0 5px #2c3a4e,0 14px 30px #000a;
+    font-family:Pixel,ui-monospace,monospace;font-variant-ligatures:none;font-feature-settings:'liga' 0,'clig' 0;opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s}
+  .box.on{opacity:1;transform:none}
+  .c{position:absolute;width:12px;height:12px;background:#4a566b;border:2px solid #080c12;box-shadow:inset 0 0 0 2px #4a566b,inset 0 0 0 4px #6f9fd8}
+  .c.tl{top:-7px;left:-7px}.c.tr{top:-7px;right:-7px}.c.bl{bottom:-7px;left:-7px}.c.br{bottom:-7px;right:-7px}
+  .who{position:absolute;top:-21px;left:18px;padding:5px 12px 6px;background:#7f8ba1;color:#0e151d;border:3px solid #080c12;box-shadow:inset 0 2px 0 #a3aec2,inset 0 -2px 0 #5f6a7f;font:700 15px/1 Pixel,ui-monospace,monospace;letter-spacing:.06em}
+  .say{margin:0;font-size:18px;line-height:1.35;color:#f3efe6}
+  .next{position:absolute;right:16px;bottom:12px;font-size:14px;color:#a3aec2;animation:blink 1s steps(2) infinite}
+  .next[hidden]{display:none}
+  @keyframes blink{50%{opacity:0}}
+  .ask{margin-top:10px;display:flex;gap:10px}
+  .ask[hidden]{display:none}
+  .ask input,.ask button{font-variant-ligatures:none}
+  .ask input{flex:1;min-width:0;height:44px;padding:0 12px;border:3px solid #4a566b;border-radius:0;background:#0b1118;color:#f3efe6;font:400 18px Pixel,ui-monospace,monospace;box-shadow:inset 0 3px 0 #05080c}
+  .ask input::placeholder{color:#7d8799}
+  .ask input:focus{outline:none;border-color:#a3aec2}
+  .ask button{height:44px;padding:0 16px;border:3px solid #080c12;border-radius:0;background:#aab4c6;color:#0e151d;font:700 17px Pixel,ui-monospace,monospace;box-shadow:inset 0 -3px 0 #7f8ba1,inset 0 3px 0 #d3dae6}
+  .ask button:active{background:#6f7a90;box-shadow:inset 0 3px 0 #4f596c}
+  @media (hover:hover){.ask button:not(:disabled):hover{background:#e3e8f0}}
+  .ask button:disabled{background:#2c3644;color:#6c7688;border-color:#080c12;box-shadow:none}
+  .tag{font-variant-ligatures:none;position:absolute;top:calc(12px + env(safe-area-inset-top));left:0;right:0;text-align:center;font:400 13px Pixel,ui-monospace,monospace;letter-spacing:.14em;color:#ffffffa6;text-shadow:0 1px 3px #000,0 0 8px #000a;z-index:3}
+  .sr{position:absolute;left:-9999px}
+  .stage.kbd{--bot:12px;--kb:calc(var(--bot) + var(--boxh) + 22px)}
+  .stage.kbd .box{bottom:var(--bot)}
+  .stage.kbd .tag{display:none}
+  .stage.kbd .kav,.stage.kbd .kav.here{transition:bottom .25s}
+  .ask input[type=date]{-webkit-appearance:none;appearance:none;line-height:38px;color-scheme:dark}
+  .opts{margin-top:10px;display:flex;gap:6px 18px;flex-wrap:wrap}
+  .opts[hidden]{display:none}
+  .opts button{appearance:none;border:0;background:none;padding:6px 0 6px 20px;position:relative;color:#c3cad6;font:400 18px Pixel,ui-monospace,monospace;font-variant-ligatures:none;min-height:40px}
+  .opts button::before{content:"▶";position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:12px;color:#6f9fd8;opacity:.35}
+  .opts button:focus-visible,.opts button:active{color:#fff;outline:none}
+  .opts button:focus-visible::before,.opts button:active::before{opacity:1}
+  @media (hover:hover){.opts button:hover{color:#fff}.opts button:hover::before{opacity:1}}
+  .opts.col{flex-direction:column;gap:0}
+  .opts.col button{min-height:36px;padding:4px 0 4px 20px;text-align:left}
+  /* pick-several chips */
+  .chips{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+  .chips[hidden]{display:none}
+  .chip{appearance:none;border:2px solid #4a566b;background:#0b1118;color:#c3cad6;font:400 14px Pixel,ui-monospace,monospace;font-variant-ligatures:none;padding:5px 7px;min-height:34px;border-radius:0}
+  .chip[aria-pressed=true]{background:#aab4c6;border-color:#d3dae6;color:#0e151d}
+  .chip::before{content:"✓ ";color:transparent}
+  .chip[aria-pressed=true]::before{color:inherit}
+  .chip:disabled{opacity:.4}
+  .row{margin-top:10px;display:flex;gap:10px;align-items:center}
+  .row[hidden]{display:none}
+  .row .hint{flex:1;color:#8f99ab;font-size:14px}
+  .btn{height:42px;padding:0 16px;border:3px solid #080c12;border-radius:0;background:#aab4c6;color:#0e151d;font:700 16px Pixel,ui-monospace,monospace;font-variant-ligatures:none;box-shadow:inset 0 -3px 0 #7f8ba1,inset 0 3px 0 #d3dae6}
+  .btn:disabled{background:#2c3644;color:#6c7688;box-shadow:none}
+  .btn.ghost{background:none;border-color:#4a566b;color:#c3cad6;box-shadow:none}
+  /* 1 to 5 */
+  .scale{margin-top:10px}
+  .scale[hidden]{display:none}
+  .scale .nums{display:flex;gap:8px}
+  .scale .nums button{flex:1;height:44px;border:2px solid #4a566b;border-radius:0;background:#0b1118;color:#f3efe6;font:700 18px Pixel,ui-monospace,monospace}
+  .scale .nums button:active{background:#aab4c6;color:#0e151d}
+  .scale .ends{display:flex;justify-content:space-between;margin-top:6px;color:#8f99ab;font-size:13px}
+  .ask textarea{flex:1;min-width:0;height:72px;padding:8px 12px;border:3px solid #4a566b;border-radius:0;background:#0b1118;color:#f3efe6;font:400 17px/1.3 Pixel,ui-monospace,monospace;resize:none;box-shadow:inset 0 3px 0 #05080c}
+  .ask textarea:focus{outline:none;border-color:#a3aec2}
+  .ask.area{flex-wrap:wrap}
+  .ask.area textarea{flex-basis:100%}
+  .ask.area .sp{flex:1}
+  /* the summary card, in the kit's parchment style */
+  .card{position:absolute;left:18px;right:18px;top:calc(46px + env(safe-area-inset-top));bottom:calc(var(--bot) + env(safe-area-inset-bottom));z-index:6;display:flex;flex-direction:column;
+    background:#efe6cf;color:#2b2116;border:3px solid #8a6a46;box-shadow:0 0 0 3px #2b1a0c,inset 0 0 0 4px #efe6cf,inset 0 0 0 6px #c9b48e,0 20px 40px #000c;font-family:Pixel,ui-monospace,monospace;opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s;pointer-events:none}
+  .card.on{opacity:1;transform:none;pointer-events:auto}
+  .card .g{position:absolute;width:12px;height:12px;background:#c0392b;border:2px solid #5a1a12;transform:rotate(45deg)}
+  .card .g.tl{top:-8px;left:-8px}.card .g.tr{top:-8px;right:-8px}.card .g.bl{bottom:-8px;left:-8px}.card .g.br{bottom:-8px;right:-8px}
+  .card h2{margin:0;padding:16px 18px 10px;font-size:20px;border-bottom:3px solid #c9b48e}
+  .card dl{margin:0;padding:6px 18px 10px;overflow:auto;flex:1}
+  .card dt{margin-top:10px;font-size:13px;color:#7a6346;letter-spacing:.04em}
+  .card dd{margin:2px 0 0;font-size:16px;line-height:1.3}
+  .card .foot{padding:12px 18px 16px;border-top:3px solid #c9b48e;display:flex;gap:10px;align-items:center}
+  .card .foot small{flex:1;color:#7a6346;font-size:12px}
+  .card .btn{background:#a96d43;color:#f8e8c8;border-color:#3a2110;box-shadow:inset 0 -3px 0 #7f4c2b,inset 0 3px 0 #c98b5c}
+  /* closing panel, stone style like the chat box */
+  .fin{position:absolute;left:28px;right:28px;top:calc(44px + env(safe-area-inset-top));z-index:4;text-align:center;padding:18px 18px 16px;
+    background:#121a24f2;border:3px solid #7f8ba1;box-shadow:0 0 0 3px #080c12,inset 0 0 0 3px #121a24,inset 0 0 0 5px #2c3a4e,0 14px 30px #000a;font-family:Pixel,ui-monospace,monospace;
+    opacity:0;transform:translateY(-10px);transition:opacity .6s,transform .6s}
+  .fin.on{opacity:1;transform:none}
+  .fin p{margin:0}
+  .fin1{font:700 22px Pixel,ui-monospace,monospace;letter-spacing:.06em;color:#f3efe6}
+  .fin1::before{content:"✓ ";color:#8fe3a6}
+  .fin2{margin-top:8px!important;font-size:16px;line-height:1.35;color:#c3cad6}
+  .fin3{margin-top:10px!important;font-size:12px;color:#7d8799}
+  .confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+  /* scene change */
+  .fade{position:absolute;inset:0;background:#05080c;z-index:5;opacity:0;pointer-events:none;transition:opacity .6s}
+  .fade.on{opacity:1}
+  .room{transition:background-position 0s,transform 0s}
+  .room.desk{background-image:url(assets/front-desk.jpg)}
+  .room.lounge{background-image:url(assets/lounge.jpg)}
+  /* Cab hops back and sits on the table in the lounge, out of the box's way */
+  /* once Cab sits, the box fills from just below the table to its usual bottom; only the biggest questions grow it up over Cab */
+  .stage.top:not(.kbd) .box{min-height:var(--span)}
+  /* hologram over the bin lid in the lounge: the beam always runs, one picture at a time on top */
+  .holo{position:absolute;left:0;top:0;width:0;height:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s}
+  .holo.on{opacity:1}
+  .holo>*{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;transition:opacity .35s ease}
+  .holo .h{opacity:0}
+  .holo .h.on{opacity:1}
+  .holo .h.flick{animation:flick .35s steps(2)}
+  @keyframes flick{0%{opacity:.2}30%{opacity:.9}55%{opacity:.4}100%{opacity:1}}
+  .holo .st{background-size:800% 100%;background-repeat:no-repeat}
+  .sit{position:absolute;left:0;top:0;background:url(assets/kav-sit.png) 0 0/1400% 100% no-repeat;pointer-events:none;z-index:1}
+  @media (prefers-reduced-motion:reduce){.kav{transition:none}.next{animation:none}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="room" id="room" aria-hidden="true">
+    <div class="holo" id="holo"><img alt="" id="hbeam"><img alt="" class="h" id="hA"><img alt="" class="h" id="hB"></div>
+  </div>
+  <p class="tag" id="tag">PROTOTYPE · SCENE 1 · GYM DOORS</p>
+  <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+  <div class="fade" id="fade" aria-hidden="true"></div>
+  <section class="fin" id="fin" hidden>
+    <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+    <p class="fin1">PAR-Q complete</p>
+    <p class="fin2" id="fin2"></p>
+    <p class="fin3">Prototype: nothing has been sent yet.</p>
+  </section>
+  <section class="card" id="card" aria-labelledby="cardh" hidden>
+    <i class="g tl"></i><i class="g tr"></i><i class="g bl"></i><i class="g br"></i>
+    <h2 id="cardh"></h2>
+    <dl id="cardl"></dl>
+    <div class="foot"><small id="cardnote">Tapping Looks right sends this to Kavan.</small><button class="btn" id="cardgo" type="button">Looks right</button></div>
+  </section>
+  <div class="kav" id="kav"><div id="kimg" class="spr" role="img" aria-label="Cab, a pixel gorilla in glasses and a OneCoach T-shirt"></div></div>
+  <div class="box" id="box" role="dialog" aria-live="polite" aria-label="Cab says">
+    <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+    <span class="who">Cab</span>
+    <p class="say" id="say"></p>
+    <form class="ask" id="ask" hidden>
+      <label for="nm" id="nml" class="sr">Your answer</label>
+      <input id="nm" maxlength="80">
+      <textarea id="ta" maxlength="600" hidden></textarea>
+      <span class="sp" hidden id="sp"></span>
+      <button id="skip" type="button" class="btn ghost" hidden>Skip</button>
+      <button id="go" type="submit" disabled>OK</button>
+    </form>
+    <div class="opts" id="opts" role="group" hidden></div>
+    <div class="chips" id="chips" role="group" hidden></div>
+    <div class="row" id="chipsrow" hidden><span class="hint" id="chiphint"></span><button class="btn" id="chipsgo" type="button" disabled>Done</button></div>
+    <div class="scale" id="scale" role="group" hidden><div class="nums" id="nums"></div><div class="ends"><span id="lo"></span><span id="hi"></span></div></div>
+    <span class="next" id="next" hidden>▼</span>
+  </div>
+</div>
+<script>
+// The whole PAR-Q as a walk with Cab. Nothing is saved or sent anywhere: answers stay in this page until it closes.
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const A={};                       // answers, kept in memory only
+const first=()=>A.name||'friend';
+const ok={
+  name:v=>v.length>0||'Just a first name is fine.',
+  phone:v=>v.replace(/\D/g,'').length>=8||'That looks a bit short for a phone number.',
+  email:v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)||"That email doesn't look quite right.",
+  fullname:v=>v.split(/\s+/).length>=2||'Could you add your last name too?',
+  dob:v=>{const m=v.match(/^(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})$/);if(!m)return 'Type it as day, month, year, like 04 / 05 / 1990.';
+    const d=+m[1],mo=+m[2],y=+m[3],now=new Date().getFullYear(),t=new Date(y,mo-1,d);
+    if(t.getMonth()!==mo-1||t.getDate()!==d)return "That date doesn't exist. Check the day and month.";return (y>now-100&&y<=now-12)||'Check the year on that one.'}
+};
+const YN=['Yes','No'];
+// APSS stage 1: standard wording, calm tone, no game reactions. Any "Yes" or "Unsure" means we talk before training.
+const flagged=()=>['apss1','apss2','apss3','apss4','apss5','apss6','apss7'].some(k=>A[k]==='Yes'||A[k]==='Unsure');
+const HOLO={apss1:'heart',apss2:'chest',apss3:'dizzy',apss4:'lungs',apss5:'glucose',apss6:'joint',apss7:'care'};
+const health=(key,t,list)=>({t,opts:{key,list:list||YN},calm:true,holo:HOLO[key]});
+const S=[
+ {tag:'SCENE 1 · GYM DOORS',lines:[
+  {t:"Hey! I'm Cab. Welcome to the gym."},
+  {t:"I'm Kavan's assistant. Before you train with him, I'd love to get to know you. It takes about five minutes.",move:'clasp'},
+  {t:"There are no right or wrong answers. Just be honest, and I'll pass it all to Kavan.",move:'shrug'},
+  {t:"First things first: what's your full name?",move:'thinking',ask:{key:'fullname',type:'text',ph:'First and last name',ac:'name',btn:"That's me",after:v=>{A.name=v.split(/\s+/)[0]}}},
+  {t:()=>`Nice to meet you, ${first()}! Come on, next stop is the front desk.`,next:true,move:'wink'}]},
+ {tag:'SCENE 2 · FRONT DESK',room:'desk',lines:[
+  {t:()=>`Here's the front desk, ${first()}. Just a few details so I can stay in touch.`,move:'tada'},
+  {t:"What's the best number to reach you on?",ask:{key:'phone',type:'tel',ph:'04xx xxx xxx',ac:'tel',btn:'Save'}},
+  {t:"Thanks. And your email?",ask:{key:'email',type:'email',ph:'you@example.com',ac:'email',btn:'Save'}},
+  {t:"When's your birthday?",ask:{key:'dob',type:'dob',ph:'DD / MM / YYYY',ac:'bday',btn:'Save',keep:v=>{const [d,m,y]=v.split('/').map(x=>x.trim());return `${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`}}},
+  {t:"How do you describe your gender?",opts:{key:'gender',list:['Male','Female','Other']}},
+  {t:"No worries. What word fits you best?",only:()=>A.gender==='Other',ask:{key:'genderOther',type:'text',ph:'In your own words',btn:'Save'}},
+  {t:()=>`That's the paperwork done, ${first()}. Only Kavan sees these details.`,move:'thumbsup'},
+  {t:"Come through to the lounge. We'll sit down and check in on your health there.",next:true,move:'hips'}]},
+ // Scene 3 onwards all happen in the lounge
+ {tag:'SCENE 3 · HEALTH CHECK',room:'lounge',lines:[
+  {t:()=>`Grab a seat, ${first()}. These next questions help Kavan know if you need to talk about anything before you start exercising.`,calm:true},
+  {t:"They're the standard screening questions every coach asks. Just answer as best you can.",calm:true},
+  health('apss1',"Has your medical practitioner ever told you that you have a heart condition or have you ever suffered a stroke?"),
+  health('apss2',"Do you ever experience unexplained pains or discomfort in your chest at rest or during physical activity/exercise?"),
+  health('apss3',"Do you ever feel faint, dizzy or lose balance during physical activity/exercise?"),
+  health('apss4',"Have you had an asthma attack requiring immediate medical attention at any time over the last 12 months?",['Yes','No','Not applicable']),
+  health('apss5',"If you have diabetes (type I or II), have you had trouble controlling your blood sugar (glucose) in the last 3 months?",['Yes','No','Not applicable']),
+  health('apss6',"Do you have any diagnosed muscle, bone, tendon, ligament or joint problems that you have been told could be made worse by participating in physical activity/exercise?",['Yes','No','Unsure']),
+  health('apss7',"Do you have any other medical condition(s) that may make it dangerous for you to participate in physical activity/exercise?"),
+  {t:"Thanks for telling me. Could you tell me a little more about it?",only:flagged,calm:true,move:'nod',ask:{key:'healthMore',type:'area',ph:'Whatever you are comfortable sharing',btn:'Save',skip:true}},
+  {t:"Kavan may ask you to check in with your GP before you start, just to be safe. He'll talk it through with you.",only:flagged,calm:true},
+  {t:"Thanks. Nothing there that we need to talk about before you start.",only:()=>!flagged(),calm:true,move:'nod'},
+  {t:"Now the fun part. Let's talk about how you like to move.",next:true,move:'thumbsup'}]},
+ {tag:'SCENE 4 · MOVING',stay:true,lines:[
+  {t:"What does your exercise routine look like right now?",opts:{key:'routine',col:true,list:["I don't exercise right now",'Occasionally','1–2 times a week','3–5 times a week','I train most days']}},
+  {t:"What kinds of exercise do you enjoy? Pick as many as you like.",multi:{key:'enjoy',list:['Walking','Running','Group fitness','Gym','Strength training','Pilates','Yoga','Sport','Cycling','Swimming','Other']}},
+  {t:"What else do you enjoy?",holo:'other',only:()=>(A.enjoy||[]).includes('Other'),ask:{key:'enjoyOther',type:'text',ph:'Type it here',btn:'Save'}},
+  {t:"How confident do you feel exercising?",scale:{key:'confidence',lo:'Brand new',hi:'Very confident'}},
+  {t:"That's completely fine. Learning how is what Kavan is here for.",holo:()=>'conf'+A.confidence,only:()=>+A.confidence<=2,move:'nod'},
+  {t:"Nice. Kavan will build on what you already know.",holo:()=>'conf'+A.confidence,only:()=>+A.confidence>=3,move:'nod'},
+  {t:"Next, the big one: what you're here for.",next:true}]},
+ {tag:'SCENE 5 · GOALS',stay:true,lines:[
+  {t:"What would you like to achieve? Pick up to three.",multi:{key:'goals',max:3,list:['Feel healthier','Get stronger','Build muscle','Lose body fat','Improve fitness','Improve mobility','Learn how to exercise','Build consistency','Prepare for an event','Other']}},
+  {t:"What's the other goal?",only:()=>(A.goals||[]).includes('Other'),ask:{key:'goalsOther',type:'text',ph:'In your own words',btn:'Save'}},
+  {t:"Picture three months from now. What would success look like for you?",ask:{key:'success',type:'area',ph:'e.g. I can run 5 km without stopping',btn:'Save',skip:true}},
+  {t:()=>A.success?"I love that. Kavan will help you work towards it.":"No worries. Kavan can shape it with you when you meet.",cheer:true},
+  {t:"Now, a bit about your day to day.",next:true}]},
+ {tag:'SCENE 6 · DAY TO DAY',stay:true,lines:[
+  {t:"On a normal day, how active are you?",opts:{key:'activity',col:true,list:['Mostly sitting','A mix','Mostly on my feet','Very active']}},
+  {t:"How's your energy most days?",scale:{key:'energy',lo:'Low',hi:'High'}},
+  {t:"And how well do you sleep?",scale:{key:'sleep',lo:'Poorly',hi:'Really well'}},
+  {t:"Thanks. Last few questions.",next:true}]},
+ {tag:'SCENE 7 · LAST WORDS',stay:true,lines:[
+  {t:"Have you worked with a personal trainer before?",opts:{key:'ptBefore',list:YN}},
+  {t:"What did you enjoy about it?",only:()=>A.ptBefore==='Yes',ask:{key:'ptEnjoyed',type:'area',ph:'Anything at all',btn:'Save',skip:true}},
+  {t:"Is there anything you hope will be different this time?",ask:{key:'different',type:'area',ph:'Anything at all',btn:'Save',skip:true}},
+  {t:"Anything else you'd like Kavan to know before you train together?",ask:{key:'anythingElse',type:'area',ph:'Anything at all',btn:'Save',skip:true}},
+  {t:"Last thing. Can you confirm that what you've told me is accurate to the best of your knowledge?",opts:{key:'confirm',list:["I confirm"]}},
+  {t:()=>`Here's what you've told me, ${first()}. Have a look.`,card:true},
+  {t:"That's everything. Come on, I'll walk you out.",next:true}]},
+ // Closing: back at the gym doors where it started
+ {tag:'FINISH · GYM DOORS',room:'gym',lines:[
+  {t:()=>`Thanks for being so open with me, ${first()}.`,move:'clasp'},
+  {t:"Kavan will read through everything before your first session, and talk through anything that needs it.",only:flagged},
+  {t:"Kavan will read through everything before your first session.",only:()=>!flagged()},
+  {t:"See you soon!",cheer:true,end:true,finish:true}]}
+];
+let sc=0,i=-1,typing=false,timer=null,full='',busy=false;
+const L=()=>S[sc].lines[i];
+function txt(l){return typeof l.t==='function'?l.t():l.t}
+// the box grows for longer answers; Cab stands just above it
+const box=$('box'),stage=$('stage');
+function sizeBox(){requestAnimationFrame(()=>{stage.style.setProperty('--boxh',Math.max(140,box.offsetHeight)+'px');
+})}
+function type(text){full=text;typing=true;talked=oneoff?MAXTALK:0;settle();   // a line's own move (wave, clasp…) counts as its gesture
+$('next').hidden=true;$('say').textContent='';
+  if(reduce){$('say').textContent=text;return done()}
+  let k=0;clearInterval(timer);timer=setInterval(()=>{$('say').textContent=text.slice(0,++k);if(k>=text.length)done()},28)}
+function done(){clearInterval(timer);typing=false;$('say').textContent=full;const l=L();settle();
+  if(l.ask)showAsk(l.ask);else if(l.opts)showOpts(l.opts);else if(l.multi)showMulti(l.multi);else if(l.scale)showScale(l.scale);
+  else if(l.card)showCard();else if(!l.end)$('next').hidden=false;sizeBox();
+  if(l.finish)setTimeout(()=>{$('fin2').textContent=`Kavan will see you at your first session, ${first()}.`;const f=$('fin');f.hidden=false;requestAnimationFrame(()=>f.classList.add('on'))},700)}
+function field(q){return q.type==='area'?$('ta'):$('nm')}
+function showAsk(q){const f=$('ask'),n=$('nm'),t=$('ta'),area=q.type==='area';
+  f.classList.toggle('area',area);n.hidden=area;t.hidden=!area;$('sp').hidden=!area;$('skip').hidden=!q.skip;
+  if(!area){n.type=q.type==='dob'?'text':q.type;n.autocomplete=q.ac||'off';n.inputMode=q.type==='tel'?'tel':q.type==='email'?'email':q.type==='dob'?'numeric':'text'}
+  const e=field(q);e.placeholder=q.ph||'';e.value=q.type==='dob'&&A.dob?A.dob.split('-').reverse().join(' / '):(A[q.key]||'');$('nml').textContent=full;$('nml').htmlFor=e.id;
+  $('go').textContent=q.btn||'OK';$('go').disabled=!e.value.trim();f.hidden=false;setTimeout(()=>e.focus(),50)}
+function btn(label,cls,fn){const b=document.createElement('button');b.type='button';if(cls)b.className=cls;b.textContent=label;b.onclick=e=>{e.stopPropagation();fn(b)};return b}
+function showOpts(q){const o=$('opts');o.innerHTML='';o.classList.toggle('col',!!q.col);o.setAttribute('aria-label',full);
+  q.list.forEach(v=>o.appendChild(btn(v,'',()=>{A[q.key]=v;o.hidden=true;advance()})));o.hidden=false}
+function showMulti(q){const c=$('chips'),go=$('chipsgo');c.innerHTML='';c.setAttribute('aria-label',full);const picked=new Set(A[q.key]||[]);
+  const sync=()=>{[...c.children].forEach(b=>{const on=picked.has(b.textContent);b.setAttribute('aria-pressed',on);b.disabled=!on&&q.max&&picked.size>=q.max});
+    go.disabled=!picked.size;$('chiphint').textContent=q.max?`${picked.size} of ${q.max}`:(picked.size?picked.size+' picked':'')};
+  q.list.forEach(v=>{const b=btn(v,'chip',()=>{const was=picked.has(v);was?picked.delete(v):picked.add(v);sync();
+    if(q.key==='enjoy'){const last=[...picked].pop();setHolo(!was?EX[v]:(last?EX[last]:'idle'))}});c.appendChild(b)});
+  go.onclick=e=>{e.stopPropagation();A[q.key]=q.list.filter(v=>picked.has(v));c.hidden=true;$('chipsrow').hidden=true;advance()};
+  sync();c.hidden=false;$('chipsrow').hidden=false}
+function showScale(q){const n=$('nums');n.innerHTML='';$('scale').setAttribute('aria-label',full);$('lo').textContent='1 · '+q.lo;$('hi').textContent=q.hi+' · 5';
+  for(let k=1;k<=5;k++){const b=btn(String(k),'',()=>{A[q.key]=k;$('scale').hidden=true;if(q.key==='confidence')setHolo('conf'+k);advance()});b.setAttribute('aria-label',k+' out of 5');n.appendChild(b)}
+  $('scale').hidden=false}
+function setErr(m){if(!m)return;if(!seated)act('fingerwag');clearInterval(timer);full=m;typing=true;settle();$('say').textContent='';let k=0;
+  if(reduce){$('say').textContent=m;typing=false;settle();return}
+  timer=setInterval(()=>{$('say').textContent=m.slice(0,++k);if(k>=m.length){clearInterval(timer);typing=false;settle()}},28)}
+function hideAll(){['ask','opts','chips','chipsrow','scale'].forEach(id=>$(id).hidden=true)}
+function advance(){hideAll();
+  if(S.slice(0,sc+1).reverse().find(x=>x.room)?.room==='lounge'&&!seated)setTimeout(sitDown,700);
+  do{i++}while(i<S[sc].lines.length&&S[sc].lines[i].only&&!S[sc].lines[i].only());
+  {const mv=L().move||(L().cheer&&!L().calm?'cheer':null);if(mv)act(mv)}
+  if(inLounge()){const h=L().holo;setHolo((typeof h==='function'?h():h)||'idle')}
+  type(txt(L()))}
+function step(){if(typing)return done();if(busy)return;const l=L();if(l&&(l.ask||l.opts||l.multi||l.scale||l.card))return;
+  if(l&&l.end)return;if(l&&l.next)return nextScene();advance()}
+box.addEventListener('click',e=>{if(e.target.closest('form,.opts,.chips,.row,.scale'))return;step()});
+['nm','ta'].forEach(id=>$(id).addEventListener('input',e=>{const el=$(id);
+  // birthday: digits only, slashes added as they type (DD / MM / YYYY)
+  if(id==='nm'&&L()?.ask?.type==='dob'&&!(e.inputType||'').startsWith('delete')){const d=el.value.replace(/\D/g,'').slice(0,8);el.value=[d.slice(0,2),d.slice(2,4),d.slice(4)].filter(Boolean).join(' / ')+(d.length===2||d.length===4?' / ':'')}
+  $('go').disabled=!el.value.trim()}));
+$('skip').addEventListener('click',e=>{e.stopPropagation();A[L().ask.key]='';$('nm').blur();$('ta').blur();advance()});
+$('ask').addEventListener('submit',e=>{e.preventDefault();const q=L().ask,el=field(q);let v=el.value.trim();const r=ok[q.key]?ok[q.key](v):(v.length>0||'Type a few words, or tap Skip.');
+  if(r!==true){setErr(r);return}A[q.key]=q.keep?q.keep(v):v;q.after?.(v);el.blur();advance()});
+// The hologram, from Kavan's pack (assets/holo, 180 × 360 frames drawn for the 707 × 1536 lounge; placed at x 1, y 330,
+// so the beam starts on the bin lid at 91, 672). Animated WebP keeps the soft glow; with reduced motion, the first frame of the strip.
+const EX={'Walking':'walking','Running':'running','Group fitness':'groupfitness','Gym':'gym','Strength training':'strength','Pilates':'pilates','Yoga':'yoga','Sport':'sport','Cycling':'cycling','Swimming':'swimming','Other':'other'};
+const holo=$('holo'),HS=[$('hA'),$('hB')];let hNow='',hSlot=0,hPre=false;
+const inLounge=()=>S.slice(0,sc+1).reverse().find(x=>x.room)?.room==='lounge';
+function hsrc(n){return 'assets/holo/holo-'+n+'.webp'}
+function hset(img,n){if(reduce){img.src='data:image/gif;base64,R0lGODlhAQABAAAAACw=';img.className=img.className.replace(/ ?st/,'')+' st';img.style.backgroundImage=`url(assets/holo/holo-${n}.png)`}else img.src=hsrc(n)}
+function placeHolo(){const rr=room.getBoundingClientRect(),s_=Math.max(rr.width/707,rr.height/1536),ox=(rr.width-707*s_)/2,oy=(rr.height-1536*s_)*.18;
+  Object.assign(holo.style,{left:ox+1*s_+'px',top:oy+330*s_+'px',width:180*s_+'px',height:360*s_+'px'})}
+function startHolo(){if(holo.classList.contains('on'))return;placeHolo();
+  if(!hPre){hPre=true;['beam','idle',...Object.values(HOLO),...Object.values(EX),'conf1','conf2','conf3','conf4','conf5'].forEach(n=>{new Image().src=hsrc(n)})}
+  hset($('hbeam'),'beam');holo.classList.add('on');if(!hNow)setHolo('idle')}
+// swap pictures with a short fade and flicker; the beam underneath never stops
+function setHolo(n){if(!inLounge())return;startHolo();if(n===hNow)return;hNow=n;
+  const cur=HS[hSlot],nxt=HS[hSlot^1];hSlot^=1;hset(nxt,n);
+  const show=()=>{nxt.classList.remove('flick');void nxt.offsetWidth;nxt.classList.add('on','flick');cur.classList.remove('on','flick')};
+  if(nxt.decode&&!reduce)nxt.decode().then(show,show);else show()}
+addEventListener('resize',()=>{if(holo.classList.contains('on'))placeHolo()});
+// In the lounge Cab hops back onto the table and sits there for the rest of the form, so the box can grow without pushing him.
+// The jump comes from Kavan's own GIF (kav-sit.png, 14 frames). It starts where Cab stands and lands on the round table;
+// in between, the frames blend from one to the other, following the GIF's own path.
+const SIT={d:[140,90,90,90,90,70,70,80,80,90,100,120,160],bot:[859,860,862,860,860,827,754,666,643,630,624,629,632,632]};
+let seated=false;
+function sitDown(){if(seated)return;seated=true;
+  const kr=kav.getBoundingClientRect(),rr=room.getBoundingClientRect(),hK=kr.height*226/239;
+  const fA={x:kr.left+kr.width*99.6/197-rr.left,y:kr.top+kr.height*235/239-rr.top},sA=hK/375;
+  // the GIF is drawn on the lounge picture itself (707×1536), so at the end it uses the picture's own scale and place: Cab on the table
+  const sB=Math.max(rr.width/707,rr.height/1536),TB={x:(rr.width-707*sB)/2,y:(rr.height-1536*sB)*.18};
+  const TA={x:fA.x-sA*353.8,y:fA.y-sA*860};
+  // Cab sat below the tabletop and looked like he was floating in front of the table; raise the landing (negative SEATDY, picture pixels) so he sits on it
+  const SEATDY=-26;TB.y+=SEATDY*sB;
+  const el=document.createElement('div');el.className='sit';el.setAttribute('role','img');el.setAttribute('aria-label','Cab sits on the table');room.appendChild(el);
+  const put=k=>{const w=Math.min(1,Math.max(0,(859-SIT.bot[k])/229)),s=sA+(sB-sA)*w,x=TA.x+(TB.x-TA.x)*w,y=TA.y+(TB.y-TA.y)*w;
+    el.style.cssText=`left:${x+s*224}px;top:${y+s*466}px;width:${265*s}px;height:${397*s}px;background-position:${k/13*100}% 0`};
+  // the box now starts just below the table (the table and stools end at y≈700 on the picture)
+  stage.style.setProperty('--boxtop',(rr.top-stage.getBoundingClientRect().top+TB.y-SEATDY*sB+712*sB+24)+'px');
+  sitReady.then(()=>{put(0);requestAnimationFrame(()=>{kav.style.visibility='hidden';
+    const landed=()=>{seatEl=el;el.style.backgroundSize='800% 100%';seatStrip('breathe');if(!reduce)seatTick();const st=stage.getBoundingClientRect(),bottom=box.getBoundingClientRect().bottom-st.top;
+      stage.style.setProperty('--span',Math.max(140,bottom-parseFloat(stage.style.getPropertyValue('--boxtop')))+'px');stage.classList.add('top');sizeBox()};
+    if(reduce){put(13);return landed()}
+    let k=0;const next=()=>{put(k);if(k<13)setTimeout(next,SIT.d[k++]);else landed()};next()})})}
+// seated: Cab breathes on a loop; a nod or thumbs up plays once, then he goes back to breathing
+let seatEl=null,seatCur='breathe',seatF=0,seatT=null;const SEATD={breathe:[180,180,180,180,180,120,180,180]};
+['breathe','snod','sthumb','sexplain'].forEach(n=>{new Image().src='assets/kav-'+n+'.png'});
+function seatStrip(n){seatCur=n;seatF=0;seatEl.style.backgroundImage=`url(assets/kav-${n}.png)`;seatEl.style.backgroundPosition='0% 0'}
+function seatTick(){if(!seatEl)return;seatEl.style.backgroundPosition=(seatF/7*100)+'% 0';const d=(SEATD[seatCur]||[])[seatF]||150;
+  seatF++;if(seatF>7){seatF=0;if(seatCur!=='breathe')seatStrip('breathe')}seatT=setTimeout(seatTick,d)}
+function seatMove(n){if(!seatEl||reduce)return;clearTimeout(seatT);seatStrip(n);seatTick()}
+function leaveLounge(){seated=false;clearTimeout(seatT);seatEl=null;document.querySelectorAll('.sit').forEach(e=>e.remove());kav.style.visibility='';stage.classList.remove('top');
+  holo.classList.remove('on');HS.forEach(h=>h.classList.remove('on','flick'));hNow='';box.style.height='';
+  stage.style.setProperty('--boxh','140px');stage.style.removeProperty('--span');stage.style.removeProperty('--boxtop')}
+// the summary card: what they told Cab, so they can check it. Health answers stay private: only whether we need to talk.
+function showCard(){const d=$('cardl');d.innerHTML='';$('cardh').textContent=`${first()}'s card`;
+  const fmt=v=>Array.isArray(v)?v.join(', '):v;
+  const rows=[['Name',A.fullname||A.name],['Phone',A.phone],['Email',A.email],['Birthday',A.dob&&new Date(A.dob+'T00:00').toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})],
+    ['Gender',A.gender==='Other'?A.genderOther:A.gender],['Health check',flagged()?"We'll talk before you start":'Nothing to talk about first'],
+    ['Exercise now',A.routine],['Enjoys',fmt((A.enjoy||[]).map(v=>v==='Other'?A.enjoyOther:v))],['Confidence',A.confidence&&A.confidence+' out of 5'],
+    ['Goals',fmt((A.goals||[]).map(v=>v==='Other'?A.goalsOther:v))],['Success in 3 months',A.success],['Day to day',A.activity],
+    ['Energy',A.energy&&A.energy+' out of 5'],['Sleep',A.sleep&&A.sleep+' out of 5'],['Trained with a PT before',A.ptBefore],
+    ['What you enjoyed',A.ptEnjoyed],['Hope will be different',A.different],['Anything else',A.anythingElse]];
+  rows.filter(r=>r[1]).forEach(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;d.append(dt,dd)});
+  const c=$('card');c.hidden=false;requestAnimationFrame(()=>c.classList.add('on'));setTimeout(()=>$('cardgo').focus(),400)}
+// Google Form: answers go to Kavan's "Client Form Responses" sheet
+const GF='https://docs.google.com/forms/d/e/1FAIpQLSeCuJ9f8SLF8ut_n6HNa0JDBJSgwQix0eluG2UJ7Isy3l1zAQ/formResponse';
+function gfBody(){const f=new URLSearchParams(),put=(id,v)=>{if(v!=null&&v!=='')f.append('entry.'+id,String(v))},
+  other=(id,v,txt)=>{if(v==='Other'){f.append('entry.'+id,'__other_option__');if(txt)f.append('entry.'+id+'.other_option_response',txt)}else put(id,v)};
+  put(770640478,A.fullname||A.name);put(1574573608,A.phone);put(2046233651,A.email);put(1254490372,A.dob);
+  other(1400227685,A.gender,A.genderOther);
+  put(1780819433,A.apss1);put(471115463,A.apss2);put(1060610429,A.apss3);put(717631930,A.apss4);put(1083181428,A.apss5);put(1579109313,A.apss6);
+  put(842731400,[A.healthMore,A.apss7&&'Any other medical condition that may make exercise dangerous: '+A.apss7].filter(Boolean).join('\n\n'));
+  put(195567043,A.routine);(A.enjoy||[]).forEach(v=>other(1463185262,v,A.enjoyOther));put(1654925868,A.confidence);
+  (A.goals||[]).forEach(v=>other(680645529,v,A.goalsOther));put(241838922,A.success);
+  put(1673633157,A.activity);put(2036646186,A.energy);put(1706187981,A.sleep);
+  put(656870624,A.ptBefore);put(853519602,A.ptEnjoyed);put(687671193,A.different);put(166220624,A.anythingElse);
+  put(1912864383,"I confirm the information I've provided is accurate to the best of my knowledge.");
+  f.append('pageHistory','0,1,2,3,4,5,6');return f}
+async function gfSend(){const body=gfBody();
+  try{await fetch(GF,{method:'POST',mode:'no-cors',body});return true}catch(e){return false}}
+let sent=false;
+$('cardgo').addEventListener('click',async()=>{const b=$('cardgo'),note=$('cardnote');
+  if(!sent){b.disabled=true;b.textContent='Sending…';sent=await gfSend();b.disabled=false;b.textContent='Looks right';
+    if(!sent){if(/claude/.test(location.hostname+document.referrer)){sent='preview';note.textContent="Preview only: this page can't send to Google from inside Claude. It will once it's on kingkongkav.com. Tap again to finish.";return}
+      note.textContent="Couldn't send that. Check your connection and tap again.";return}}
+  const c=$('card');c.classList.remove('on');setTimeout(()=>c.hidden=true,400);advance()});
+// Cab's moves: 8-frame strips from Kavan's sprite sheet. Each move plays to the end of its loop before the next starts.
+['front-desk','lounge'].forEach(n=>{new Image().src='assets/'+n+'.jpg'});
+new Image().src='assets/kav-breathe.png';const sitImg=new Image();sitImg.src='assets/kav-sit.png';const sitReady=sitImg.decode?sitImg.decode().catch(()=>{}):Promise.resolve();
+const K={};['walk','wave','talk','listen','cheer','wink','thumbsup','shrug','tada','fingerwag','hips','clasp','thinking'].forEach(p=>{K[p]='assets/kav-'+p+'.png';new Image().src=K[p]});
+const spr=$('kimg');let pose='walk',want=null,oneoff=false;
+function play(p,times){spr.style.animation='none';spr.style.backgroundImage='url('+K[p]+')';void spr.offsetWidth;
+  spr.style.animation='spr 1.2s steps(8,jump-none) '+(times||'infinite');pose=p;oneoff=!!times}
+function act(p){if(seated){seatMove(p==='cheer'||p==='thumbsup'?'sthumb':'snod');if(p==='cheer'&&L()&&L().finish)confetti();return}
+  if(!K[p])return;want=null;play(p,1);if(p==='cheer'&&L()&&L().finish)confetti()}   // confetti only for the final "See you soon!"
+// pixel confetti in the page's colours, bursting from Cab when he cheers
+function confetti(){if(reduce)return;const cv=$('confetti'),st=stage.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=st.width*dpr;cv.height=st.height*dpr;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+  const src=seated?document.querySelector('.sit'):kav,r=src.getBoundingClientRect(),ox=(r.left+r.width/2-st.left)*dpr,oy=(r.top+r.height*.3-st.top)*dpr;
+  const cols=['#f3efe6','#aab4c6','#6f9fd8','#f5c45a','#e9a83a','#8fe3a6','#5ee7ff'],P=[];
+  for(let k=0;k<120;k++){const a=-Math.PI/2+(Math.random()-.5)*2.4,v=(5+Math.random()*8)*dpr;
+    P.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:(Math.random()<.5?4:6)*dpr,c:cols[k%cols.length],f:Math.random()*6})}
+  const t0=performance.now();
+  (function frame(t){const age=t-t0;x.clearRect(0,0,cv.width,cv.height);
+    P.forEach(q=>{q.vy+=.24*dpr;q.vx*=.98;q.vy*=.99;q.x+=q.vx;q.y+=q.vy;q.f+=.35;
+      const w=Math.round(q.s*(Math.sin(q.f)>0?1:.45))||1;x.globalAlpha=Math.min(1,Math.max(0,(2400-age)/700));x.fillStyle=q.c;
+      x.fillRect(Math.round(q.x/dpr)*dpr,Math.round(q.y/dpr)*dpr,w,q.s)});
+    if(age<2400)requestAnimationFrame(frame);else x.clearRect(0,0,cv.width,cv.height)})(t0)}
+// Cab never talks for more than one loop in a row: one gesture per line, then he listens.
+// After a talk loop he listens for at least one loop before he can talk again, even if the next line starts straight away.
+let talked=0,lastTalk=-1e9;const MAXTALK=1;
+const canTalk=()=>typing&&talked<MAXTALK&&performance.now()-lastTalk>1200;
+function settle(){const p=canTalk()?'talk':'listen';if(oneoff)return;if(p===pose){want=null;return}want=p;if(reduce)play(p)}
+spr.addEventListener('animationiteration',()=>{if(pose==='talk'){talked++;lastTalk=performance.now();want=null;play('listen');return}if(want){const p=want;want=null;play(p)}});
+spr.addEventListener('animationend',()=>{oneoff=false;lastTalk=performance.now();play('listen')});
+// Cab walks in from the back of the room, then waves
+const kav=$('kav');
+function enter(wave){play('walk');kav.classList.remove('here');void kav.offsetWidth;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>kav.classList.add('here')));
+  setTimeout(()=>{kav.classList.add('settled');$('box').classList.add('on');busy=false;if(wave)act('wave');advance()},reduce?200:2400)}
+function nextScene(){if(S[sc+1]&&S[sc+1].stay){sc++;i=-1;$('tag').textContent='PROTOTYPE · '+S[sc].tag;return advance()}
+  busy=true;$('fade').classList.add('on');$('box').classList.remove('on');kav.classList.remove('settled');
+  setTimeout(()=>{sc++;i=-1;$('say').textContent='';$('tag').textContent='PROTOTYPE · '+S[sc].tag;
+    if(seated&&S[sc].room&&S[sc].room!=='lounge')leaveLounge();
+    $('room').className='room '+(S[sc].room||'');kav.style.transition='none';kav.classList.remove('here');void kav.offsetWidth;kav.style.transition='';
+    $('fade').classList.remove('on');setTimeout(()=>enter(false),300)},700)}
+// ?scene=N opens at scene N, for testing
+{const q=+new URLSearchParams(location.search).get('scene');if(q>1&&q<=S.length){sc=q-1;$('tag').textContent='PROTOTYPE · '+S[sc].tag;let r=sc;while(!S[r].room)r--;$('room').className='room '+S[r].room}}
+// When the keyboard opens, fit the scene into the space above it, so the box sits just over the keys
+const room=$('room'),vv=window.visualViewport;
+room.style.bottom='auto';room.style.height=innerHeight+'px';room.style.transition='top .25s';
+function fit(){if(!vv)return;const open=innerHeight-vv.height>120;
+  stage.style.height=open?vv.height+'px':'';
+  // keep the floor under Cab's feet: shift the room up by as much as the scene shrank, less the box moving down
+  room.style.top=open&&!seated?(vv.height-innerHeight+58)+'px':'';stage.style.transform=open?`translateY(${vv.offsetTop}px)`:'';stage.classList.toggle('kbd',open)}
+if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
+addEventListener('resize',()=>{if(!stage.classList.contains('kbd'))room.style.height=innerHeight+'px'});
+busy=true;enter(true);
+</script>
+</body>
+</html>
