@@ -101,10 +101,11 @@
   .card dd{margin:2px 0 0;font-size:16px;line-height:1.3}
   .card .foot{padding:12px 18px 16px;border-top:3px solid #c9b48e;display:flex;gap:10px;align-items:center}
   .card .foot small{flex:1;color:#7a6346;font-size:12px}
-  .card dt{display:flex;align-items:center;gap:8px}.card dt span{flex:1}
+  .card dt{display:flex;align-items:center;gap:2px}
   .card dd.none{color:#9a8566;font-style:italic}
-  .card .ed{appearance:none;border:2px solid #a8916a;background:#f6eedb;color:#5a3d22;font:700 13px Pixel,ui-monospace,monospace;padding:4px 10px;min-height:32px;border-radius:0}
-  .card .ed:active{background:#a96d43;color:#f8e8c8}
+  .card .ed{appearance:none;border:0;background:none;color:#8a6a45;padding:0;width:32px;height:32px;margin:-8px 0;display:inline-grid;place-items:center;border-radius:0;cursor:pointer}
+  .card .ed svg{width:15px;height:15px;shape-rendering:crispEdges}
+  .card .ed:active,.card .ed:focus-visible{color:#3a2110;background:#e9dcbd;outline:none}
   .edit{z-index:8}
   .edit .eb{flex:1;overflow:auto;padding:12px 18px 14px;display:flex;flex-direction:column;gap:10px}
   .edit .eb p{margin:0;font-size:15px;line-height:1.35;color:#5a4630}
@@ -407,7 +408,7 @@ function showCard(){const d=$('cardl');d.innerHTML='';$('cardh').textContent=`${
     'Goals':'goals','Success in 3 months':'success','Day to day':'activity','Energy':'energy','Sleep':'sleep','Trained with a PT before':'ptBefore','What you enjoyed':'ptEnjoyed','Hope will be different':'different','Anything else':'anythingElse'};
   rows.filter(r=>r[1]||(['success','different','anythingElse'].includes(KEYS[r[0]]))||(KEYS[r[0]]==='ptEnjoyed'&&A.ptBefore==='Yes')).forEach(([k,v])=>{
     const dt=document.createElement('dt'),dd=document.createElement('dd'),sp=document.createElement('span');sp.textContent=k;
-    const e=document.createElement('button');e.type='button';e.className='ed';e.textContent='Edit';e.setAttribute('aria-label','Edit '+k);e.onclick=()=>openEdit(KEYS[k],k);
+    const e=document.createElement('button');e.type='button';e.className='ed';e.innerHTML='<svg viewBox="0 0 8 8" aria-hidden="true" fill="currentColor"><path d="M6 0h1v1h1v1H7v1H6v1H5v1H4v1H3v1H2v1H0V6h1V5h1V4h1V3h1V2h1V1h1zM1 6v1h1V6z"/></svg>';e.setAttribute('aria-label','Edit '+k);e.onclick=()=>openEdit(KEYS[k],k);
     dt.append(sp,e);if(v)dd.textContent=v;else{dd.textContent='Not answered';dd.className='none'}d.append(dt,dd)});
   const c=$('card');c.hidden=false;requestAnimationFrame(()=>c.classList.add('on'));setTimeout(()=>$('cardgo').focus(),400)}
 // Google Form: answers go to Kavan's "Client Form Responses" sheet
