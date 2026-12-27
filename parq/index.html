@@ -8,7 +8,7 @@
 <style>
   *,*::placeholder{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-variant-ligatures:none;font-feature-settings:'liga' 0,'clig' 0}
   html,body{margin:0;height:100%;background:#0e151d;color:#f6f4ef;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden;touch-action:manipulation}
-  .stage{position:relative;height:100%;max-width:560px;margin:0 auto;overflow:hidden}
+  .stage{position:fixed;top:0;left:0;right:0;height:100%;max-width:560px;margin:0 auto;overflow:hidden}
   /* The room: the gym photo, showing the floor where Cab walks */
   .room{position:absolute;inset:0;background:#0e151d url(assets/gym-tint.jpg) center 18%/cover no-repeat;image-rendering:pixelated}
   .room::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0e111600 55%,#0e1116cc 82%,#0e1116 100%)}
@@ -515,17 +515,18 @@ function nextScene(){if(S[sc+1]&&S[sc+1].stay){sc++;i=-1;$('tag').textContent=S[
 // When the keyboard opens, fit the scene into the space above it, so the box sits just over the keys
 const room=$('room'),vv=window.visualViewport;
 room.style.bottom='auto';room.style.height=innerHeight+'px';room.style.transition='top .25s';
-// Keyboard: Safari scrolls the page and resizes in steps while the keyboard slides in, which made things jump.
-// So: one layout per frame, no slow transitions during the change, and the page itself never scrolls.
-let fitF=0,kbT=0;function unscroll(){const d=document.scrollingElement||document.documentElement;if(scrollY||d.scrollTop||document.body.scrollTop){scrollTo(0,0);d.scrollTop=0;document.body.scrollTop=0}}
-function fit(){cancelAnimationFrame(fitF);fitF=requestAnimationFrame(fitNow)}
-function fitNow(){if(!vv)return;unscroll();const open=innerHeight-vv.height>120;
+// Keyboard: Safari pans the page up when the keyboard opens. We don't fight that pan (scrolling back made it
+// shake and snap): the scene simply follows the visible area, straight away on each viewport event,
+// with slow transitions off while the keyboard moves.
+let kbT=0;
+function fit(){fitNow()}
+function fitNow(){if(!vv)return;const open=innerHeight-vv.height>120;
   if(open!==stage.classList.contains('kbd')||open){stage.classList.add('kbmove');clearTimeout(kbT);kbT=setTimeout(()=>stage.classList.remove('kbmove'),600)}
   stage.style.height=open?vv.height+'px':'';
   // keep the floor under Cab's feet: shift the room up by as much as the scene shrank, less the box moving down
   room.style.top=open&&!seated?(vv.height-innerHeight+58)+'px':'';stage.style.transform=open&&vv.offsetTop>0?`translateY(${vv.offsetTop}px)`:'';stage.classList.toggle('kbd',open)}
 if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
-addEventListener('scroll',unscroll,{passive:true});document.addEventListener('focusin',fit);document.addEventListener('focusout',()=>setTimeout(fit,50))
+document.addEventListener('focusin',fit);document.addEventListener('focusout',()=>setTimeout(fit,50))
 addEventListener('resize',()=>{if(!stage.classList.contains('kbd'))room.style.height=innerHeight+'px'});
 busy=true;enter(true);
 </script>
