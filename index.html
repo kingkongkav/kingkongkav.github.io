@@ -9,7 +9,7 @@
 <style>
   body{position:relative}
   /* the whole page (room, Cab, text) is lifted so the button sits about 85% down the visible screen, in easy thumb reach, on any phone */
-  :root{--w:min(100vw,560px);--up:clamp(calc(var(--w) * .05),calc(var(--w) * 1.298 + 168px - 85svh),calc(var(--w) * .45))}
+  :root{--w:min(100vw,560px);--up:clamp(calc(var(--w) * .05),calc(var(--w) * 1.298 + 230px - 85svh),calc(var(--w) * .45))}
   html,body{margin:0;min-height:100%;background:#0e151d;color:#e8edf2;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
   /* The base and the gym are softened together, so the fade has no seam. */
   .scene{position:absolute;inset:0;overflow:hidden;background:#0e151d;z-index:0;pointer-events:none}
@@ -32,8 +32,18 @@
   .cta:hover,.cta:focus-visible{background:#f6f4ef;color:#0e151d;outline:none}
   h1{font-family:"Newsreader",Georgia,serif;font-style:italic;font-weight:500;font-size:38px;margin:0;color:#f6f4ef}
   .sub{margin-top:8px;font-family:"Newsreader",Georgia,serif;font-style:italic;font-weight:500;font-size:14px;letter-spacing:0;text-transform:none;color:#f6f4efd9}
-  .line{width:1px;height:34px;margin:12px auto 12px;background:#ffffff33}
+  .line{width:1px;height:20px;margin:19px auto 19px;background:#ffffff33}
   p{font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin:0;color:#ffffffa6}
+  /* Client words: three short quotes in one fixed spot, cross-fading slowly. Reduced motion shows the first only. */
+  .tq{position:relative;height:64px;margin:18px 0 0;width:min(100%,340px)}
+  .tq blockquote{position:absolute;inset:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;opacity:0;animation:tq 21s ease-in-out infinite}
+  .tq blockquote:nth-child(2){animation-delay:7s}
+  .tq blockquote:nth-child(3){animation-delay:14s}
+  .tq q{font-family:"Newsreader",Georgia,serif;font-style:italic;font-weight:500;font-size:17px;line-height:1.2;color:#f6f4ef;text-wrap:balance;max-width:300px;quotes:"\201C" "\201D"}
+  .tq cite{font-style:normal;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#ffffff8c}
+  @keyframes tq{0%{opacity:0}5%,28%{opacity:1}33.3%,100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.tq blockquote{animation:none}.tq blockquote:first-child{opacity:1}.tq blockquote:not(:first-child){display:none}}
+  .tq+.cta{margin-top:16px}
 </style>
 </head>
 <body>
@@ -44,6 +54,11 @@
   <p class="sub">Kavan’s Coaching Digital Assistant</p>
   <div class="line"></div>
   <p>Personalised Coaching · Sydney</p>
+  <figure class="tq" aria-label="What clients say">
+    <blockquote><q>Squeezes that toothpaste out and very supportive</q><cite>— Leon</cite></blockquote>
+    <blockquote><q>Friendly, supportive, challenging</q><cite>— Alfred</cite></blockquote>
+    <blockquote><q>Knowledgeable and helpful</q><cite>— Molly</cite></blockquote>
+  </figure>
   <a class="cta" href="/parq/">Start your free consult</a>
 </main>
 <script>{const c=document.getElementById('cab');new Image().src='assets/cab-listen.webp';c.addEventListener('animationend',()=>c.classList.add('idle'),{once:true})}</script>
