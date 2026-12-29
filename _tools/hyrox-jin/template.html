@@ -55,7 +55,7 @@ function items(w){const I=[];(w>=1?PLAN1:PLAN).forEach((p,d)=>{const x=SWAPS[w+'
  const ws=plus(W0,w*7),inW=d=>d&&wk(d)===w,dd=d=>(d.getDay()+6)%7;// plan lines are newest first in Notion, so apply them oldest first: a session can be moved, then moved again (or back)
  for(const c of [...plog].reverse()){if(c.op==='Move'&&!c.to){if(inW(c.date)){const j=I.findIndex(i=>i.t===c.t&&i.d===dd(c.date));if(j>=0)I.splice(j,1)}continue}if(c.op==='Move'){if(inW(c.date)){const j=I.findIndex(i=>i.t===c.t&&i.d===dd(c.date));if(j>=0&&!(c.to&&inW(c.to))){I.splice(j,1)}else if(j>=0){I[j].d=dd(c.to);I[j].mv=1}}else if(inW(c.to)){I.push({d:dd(c.to),t:c.t,k:kind(c.t),mv:1})}}else if(c.op==='Add'&&inW(c.date))I.push({d:dd(c.date),t:c.t,k:c.k>=0?c.k:kind(c.t),add:1})}
  // removed sessions ("Move <name>" with no new day) come off last, whether planned, added or moved there
- for(const c of plog)if(c.op==='Move'&&!c.to&&inW(c.date)){const j=I.findIndex(i=>i.t===c.t&&i.d===dd(c.date));if(j>=0)I.splice(j,1)}
+ for(const [r,c] of plog.entries())if(c.op==='Move'&&!c.to&&inW(c.date)&&!plog.slice(0,r).some(a=>a.op==='Add'&&a.t===c.t&&+a.date===+c.date)){const j=I.findIndex(i=>i.t===c.t&&i.d===dd(c.date));if(j>=0)I.splice(j,1)}
  I.sort((a,b)=>a.d-b.d);const ord={};for(const c of plog)if(c.op==='Order'&&inW(c.date)&&!ord[dd(c.date)])ord[dd(c.date)]=c.list;const rk=i=>{const L=ord[i.d];if(!L)return 0;const j=L.indexOf(i.t);return j<0?99:j};I.sort((a,b)=>a.d-b.d||rk(a)-rk(b));
  const E=hlog.filter(e=>wk(e.date)===w).slice().sort((a,b)=>a.date-b.date),wd=e=>(e.date.getDay()+6)%7;
  for(const same of[true,false])for(const e of E){if(e.used)continue;const x=I.find(i=>!i.e&&(i.t===e.tag&&(!same||i.d===wd(e))||same&&LEG[i.k]===e.tag&&i.d===wd(e)));if(x){x.e=e;e.used=true}}
