@@ -537,5 +537,9 @@ document.addEventListener('focusin',fit);document.addEventListener('focusout',()
 addEventListener('resize',()=>{if(!stage.classList.contains('kbd'))room.style.height=innerHeight+'px'});
 busy=true;enter(true);
 </script>
-</body>
+<script>{/* Light tap feedback, the same for every tap. iPhone Safari (iOS 18+): a hidden switch gives the system haptic. Android: a short vibration. */
+const L=document.createElement('label'),I=document.createElement('input');I.type='checkbox';I.setAttribute('switch','');I.id='hapt';I.tabIndex=-1;L.htmlFor='hapt';L.setAttribute('aria-hidden','true');
+L.style.cssText=I.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';L.append(I);document.body.append(L);
+const tap=()=>{try{if(navigator.vibrate)navigator.vibrate(8);else L.click()}catch(e){}};
+document.addEventListener('click',e=>{if(e.target.closest('#hapt')||e.target===L)return;if(e.target.closest('button,a,[role=button],label,input[type=radio],input[type=checkbox],summary'))tap()},true)}</script></body>
 </html>
