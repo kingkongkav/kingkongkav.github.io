@@ -209,12 +209,113 @@
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const A={};                       // answers, kept in memory only
-const first=()=>A.name||'friend';
+// Simplified Chinese: open with ?lang=zh. Only what people see is translated; answers sent to the form stay in English.
+const ZH=new URLSearchParams(location.search).get('lang')==='zh';
+const ZHD={
+// scenes
+"SCENE 1 · GYM DOORS":"第 1 幕 · 健身房门口","SCENE 2 · FRONT DESK":"第 2 幕 · 前台","SCENE 3 · HEALTH CHECK":"第 3 幕 · 健康检查",
+"SCENE 4 · MOVING":"第 4 幕 · 运动","SCENE 5 · GOALS":"第 5 幕 · 目标","SCENE 6 · DAY TO DAY":"第 6 幕 · 日常","SCENE 7 · LAST WORDS":"第 7 幕 · 最后几句",
+"FINISH · GYM DOORS":"结束 · 健身房门口",
+// scene 1
+"Hey! I'm Cab. Welcome to the gym.":"嗨！我是 Cab，欢迎来到健身房。",
+"I'm Kavan's assistant. Before you train with him, I'd love to get to know you. It takes about five minutes.":"我是 Kavan 的助理。在你跟他开始训练之前，我想先认识一下你，大约需要五分钟。",
+"There are no right or wrong answers. Just be honest, and I'll pass it all to Kavan.":"答案没有对错之分，如实回答就好，我会把所有内容转给 Kavan。",
+"First things first: what's your full name?":"首先，你的全名是什么？",
+"Nice to meet you, {n}! Come on, next stop is the front desk.":"很高兴认识你，{n}！走吧，下一站是前台。",
+// scene 2
+"Here's the front desk, {n}. Just a few details so I can stay in touch.":"{n}，这里是前台。留几个联系方式，方便我们保持联系。",
+"What's the best number to reach you on?":"我们打哪个电话号码最容易联系到你？",
+"Thanks. And your email?":"谢谢。你的电子邮箱呢？",
+"When's your birthday?":"你的生日是哪天？",
+"How do you describe your gender?":"你如何描述自己的性别？",
+"No worries. What word fits you best?":"没问题。哪个词最适合描述你？",
+"That's the paperwork done, {n}. Only Kavan sees these details.":"{n}，资料填好了。这些信息只有 Kavan 能看到。",
+"Come through to the lounge. We'll sit down and check in on your health there.":"来休息区吧，我们坐下来聊聊你的健康状况。",
+// scene 3 (APSS stage 1)
+"Grab a seat, {n}. These next questions help Kavan know if you need to talk about anything before you start exercising.":"{n}，请坐。接下来的问题能帮助 Kavan 了解，在你开始运动之前是否有需要先沟通的事情。",
+"They're the standard screening questions every coach asks. Just answer as best you can.":"这些是每位教练都会问的标准筛查问题，尽你所知回答就好。",
+"Has your medical practitioner ever told you that you have a heart condition or have you ever suffered a stroke?":"你的医生是否曾告诉过你患有心脏疾病，或者你是否曾经中风？",
+"Do you ever experience unexplained pains or discomfort in your chest at rest or during physical activity/exercise?":"你在休息时或进行身体活动/运动时，是否曾出现不明原因的胸部疼痛或不适？",
+"Do you ever feel faint, dizzy or lose balance during physical activity/exercise?":"你在进行身体活动/运动时，是否曾感到快要晕倒、头晕或失去平衡？",
+"Have you had an asthma attack requiring immediate medical attention at any time over the last 12 months?":"在过去 12 个月内，你是否曾因哮喘发作而需要立即就医？",
+"If you have diabetes (type I or II), have you had trouble controlling your blood sugar (glucose) in the last 3 months?":"如果你患有糖尿病（1 型或 2 型），在过去 3 个月内你是否难以控制血糖（葡萄糖）？",
+"Do you have any diagnosed muscle, bone, tendon, ligament or joint problems that you have been told could be made worse by participating in physical activity/exercise?":"你是否有经诊断的肌肉、骨骼、肌腱、韧带或关节问题，并且曾被告知参加身体活动/运动可能会使其加重？",
+"Do you have any other medical condition(s) that may make it dangerous for you to participate in physical activity/exercise?":"你是否有其他健康状况，可能会使你参加身体活动/运动时存在危险？",
+"Thanks for telling me. Could you tell me a little more about it?":"谢谢你告诉我。可以再多说一点吗？",
+"Kavan may ask you to check in with your GP before you start, just to be safe. He'll talk it through with you.":"为了安全起见，Kavan 可能会请你在开始前先咨询你的家庭医生（GP）。他会和你详细沟通。",
+"Thanks. Nothing there that we need to talk about before you start.":"谢谢。没有需要在开始前先沟通的情况。",
+"Now the fun part. Let's talk about how you like to move.":"接下来是有趣的部分，聊聊你喜欢怎样运动吧。",
+// scene 4
+"What does your exercise routine look like right now?":"你现在的运动习惯是怎样的？",
+"What kinds of exercise do you enjoy? Pick as many as you like.":"你喜欢哪些运动？可以多选。",
+"What else do you enjoy?":"你还喜欢什么运动？",
+"How confident do you feel exercising?":"你对运动有多大信心？",
+"That's completely fine. Learning how is what Kavan is here for.":"完全没关系。教你怎么练，正是 Kavan 的工作。",
+"Nice. Kavan will build on what you already know.":"很好。Kavan 会在你已有的基础上继续提升。",
+"Next, the big one: what you're here for.":"接下来是最重要的问题：你来这里想达成什么。",
+// scene 5
+"What would you like to achieve? Pick up to three.":"你想达成什么目标？最多选三个。",
+"What's the other goal?":"其他目标是什么？",
+"Picture three months from now. What would success look like for you?":"想象一下三个月后，对你来说怎样才算成功？",
+"I love that. Kavan will help you work towards it.":"太棒了。Kavan 会帮助你一步步实现它。",
+"No worries. Kavan can shape it with you when you meet.":"没关系。见面时 Kavan 可以和你一起制定。",
+"Now, a bit about your day to day.":"现在，聊聊你的日常生活。",
+// scene 6
+"On a normal day, how active are you?":"平常的一天里，你的活动量有多大？",
+"How's your energy most days?":"你大多数时候精力怎么样？",
+"And how well do you sleep?":"你的睡眠质量如何？",
+"Thanks. Last few questions.":"谢谢。还剩最后几个问题。",
+// scene 7
+"Have you worked with a personal trainer before?":"你以前跟私人教练练过吗？",
+"What did you enjoy about it?":"你喜欢那段经历的哪些方面？",
+"Is there anything you hope will be different this time?":"这一次，你希望有什么不同吗？",
+"Anything else you'd like Kavan to know before you train together?":"在开始训练之前，还有什么想让 Kavan 知道的吗？",
+"Last thing. Can you confirm that what you've told me is accurate to the best of your knowledge?":"最后一件事：你能确认就你所知，你提供的信息是准确的吗？",
+"Here's what you've told me, {n}. Have a look.":"{n}，这是你告诉我的内容，请看一下。",
+"That's everything. Come on, I'll walk you out.":"就这些了。走吧，我送你出去。",
+// finish
+"Thanks for being so open with me, {n}.":"{n}，谢谢你这么坦诚。",
+"Kavan will read through everything before your first session, and talk through anything that needs it.":"Kavan 会在你第一次训练前仔细阅读所有内容，有需要的地方会和你沟通。",
+"Kavan will read through everything before your first session.":"Kavan 会在你第一次训练前仔细阅读所有内容。",
+"See you soon!":"回头见！",
+"Kavan will see you at your first session, {n}.":"{n}，第一次训练时见。",
+// options
+"Yes":"是","No":"否","Not applicable":"不适用","Unsure":"不确定","Male":"男","Female":"女","Other":"其他",
+"I don't exercise right now":"我目前不运动","Occasionally":"偶尔","1–2 times a week":"每周 1–2 次","3–5 times a week":"每周 3–5 次","I train most days":"几乎每天训练",
+"Walking":"散步","Running":"跑步","Group fitness":"团体课","Gym":"健身房","Strength training":"力量训练","Pilates":"普拉提","Yoga":"瑜伽","Sport":"球类/体育运动","Cycling":"骑行","Swimming":"游泳",
+"Brand new":"完全新手","Very confident":"非常有信心","Low":"低","High":"高","Poorly":"很差","Really well":"非常好",
+"Feel healthier":"更健康","Get stronger":"变得更强壮","Build muscle":"增肌","Lose body fat":"减脂","Improve fitness":"提升体能","Improve mobility":"改善灵活性","Learn how to exercise":"学会如何运动","Build consistency":"养成坚持的习惯","Prepare for an event":"为比赛/活动做准备",
+"Mostly sitting":"大部分时间坐着","A mix":"坐着和走动都有","Mostly on my feet":"大部分时间站着或走动","Very active":"非常活跃",
+"I confirm":"我确认",
+// placeholders and buttons
+"Full name":"全名","That's me":"就是我","Save":"保存","OK":"确定","DD / MM / YYYY":"日 / 月 / 年","In your own words":"用你自己的话","Whatever you are comfortable sharing":"你愿意分享的任何内容",
+"Type it here":"在这里输入","e.g. I can run 5 km without stopping":"例如：我能不停歇地跑完 5 公里","Anything at all":"什么都可以",
+"Skip":"跳过","Done":"完成","Looks right":"没问题","Sending…":"发送中…","Cancel":"取消","◀ Back":"◀ 返回","Back to the previous question":"返回上一个问题",
+// errors
+"Just a first name is fine.":"写名字就可以。","That looks a bit short for a phone number.":"这个电话号码好像短了一点。","That email doesn't look quite right.":"这个邮箱看起来不太对。",
+"Could you add your last name too?":"可以把姓氏也加上吗？","Type it as day, month, year, like 04 / 05 / 1990.":"请按日、月、年的格式输入，例如 04 / 05 / 1990。",
+"That date doesn't exist. Check the day and month.":"这个日期不存在，请检查日和月。","Check the year on that one.":"请检查一下年份。",
+"Type a few words, or tap Skip.":"写几个字，或点“跳过”。","Type a few words.":"写几个字吧。","Please answer each question.":"请回答每一个问题。","Pick at least one.":"至少选一个。","Pick one.":"请选一个。","Pick a number.":"请选一个数字。",
+"If any answer is Yes or Unsure, tell me a little more (optional)":"如果有回答“是”或“不确定”，请多说一点（可选）",
+// card
+"{n}'s card":"{n} 的资料卡","Name":"姓名","Phone":"电话","Email":"邮箱","Birthday":"生日","Gender":"性别","Health check":"健康检查",
+"We'll talk before you start":"开始前我们会先沟通","Nothing to talk about first":"无需事先沟通","Exercise now":"目前运动情况","Enjoys":"喜欢的运动","Confidence":"运动信心",
+"Goals":"目标","Success in 3 months":"三个月后的成功","Day to day":"日常活动量","Energy":"精力","Sleep":"睡眠","Trained with a PT before":"以前请过私教",
+"What you enjoyed":"喜欢的方面","Hope will be different":"希望有何不同","Anything else":"其他","Not answered":"未回答",
+"Tapping Looks right sends this to Kavan.":"点“没问题”即可发送给 Kavan。",
+"Couldn't send that. Check your connection and tap again.":"发送失败，请检查网络后再点一次。",
+"Preview only: this page can't send to Google from inside Claude. It will once it's on kingkongkav.com. Tap again to finish.":"仅为预览：在 Claude 内无法发送到 Google，放到 kingkongkav.com 后即可发送。再点一次完成。",
+// end card and labels
+"PAR-Q complete":"PAR-Q 已完成","Your answers are with Kavan.":"你的回答已交给 Kavan。","Cab says":"Cab 说","Your answer":"你的回答",
+"Cab, a pixel gorilla in glasses and a OneCoach T-shirt":"Cab：戴眼镜、穿 OneCoach T 恤的像素大猩猩","Cab sits on the table":"Cab 坐在桌子上"
+};
+function T(s){if(!ZH||s==null)return s;s=String(s);if(ZHD[s]!=null)return ZHD[s];const n=A.name;if(n&&s.includes(n)){const k=s.split(n).join('{n}');if(ZHD[k]!=null)return ZHD[k].split('{n}').join(n)}return s}
+const first=()=>A.name||(ZH?'朋友':'friend');
 const ok={
   name:v=>v.length>0||'Just a first name is fine.',
   phone:v=>v.replace(/\D/g,'').length>=8||'That looks a bit short for a phone number.',
   email:v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)||"That email doesn't look quite right.",
-  fullname:v=>v.split(/\s+/).length>=2||'Could you add your last name too?',
+  fullname:v=>(ZH?v.replace(/\s/g,'').length>=2:v.split(/\s+/).length>=2)||'Could you add your last name too?',
   dob:v=>{const m=v.match(/^(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})$/);if(!m)return 'Type it as day, month, year, like 04 / 05 / 1990.';
     const d=+m[1],mo=+m[2],y=+m[3],now=new Date().getFullYear(),t=new Date(y,mo-1,d);
     if(t.getMonth()!==mo-1||t.getDate()!==d)return "That date doesn't exist. Check the day and month.";return (y>now-100&&y<=now-12)||'Check the year on that one.'}
@@ -296,34 +397,34 @@ function txt(l){return typeof l.t==='function'?l.t():l.t}
 const box=$('box'),stage=$('stage');
 function sizeBox(){requestAnimationFrame(()=>{stage.style.setProperty('--boxh',Math.max(140,box.offsetHeight)+'px');
 })}
-function type(text){full=text;typing=true;backBtn();talked=oneoff?MAXTALK:0;settle();   // a line's own move (wave, clasp…) counts as its gesture
+function type(text){text=T(text);full=text;typing=true;backBtn();talked=oneoff?MAXTALK:0;settle();   // a line's own move (wave, clasp…) counts as its gesture
 $('next').hidden=true;$('say').textContent='';
   if(reduce){$('say').textContent=text;return done()}
   let k=0;clearInterval(timer);timer=setInterval(()=>{$('say').textContent=text.slice(0,++k);if(k>=text.length)done()},28)}
 function done(){clearInterval(timer);typing=false;$('say').textContent=full;const l=L();settle();
   if(l.ask)showAsk(l.ask);else if(l.opts)showOpts(l.opts);else if(l.multi)showMulti(l.multi);else if(l.scale)showScale(l.scale);
   else if(l.card)showCard();else if(!l.end)$('next').hidden=false;sizeBox();
-  if(l.finish)setTimeout(()=>{$('fin2').textContent=`Kavan will see you at your first session, ${first()}.`;const f=$('fin');f.hidden=false;requestAnimationFrame(()=>f.classList.add('on'))},700)}
+  if(l.finish)setTimeout(()=>{$('fin2').textContent=T(`Kavan will see you at your first session, ${first()}.`);const f=$('fin');f.hidden=false;requestAnimationFrame(()=>f.classList.add('on'))},700)}
 function field(q){return q.type==='area'?$('ta'):$('nm')}
 function showAsk(q){const f=$('ask'),n=$('nm'),t=$('ta'),area=q.type==='area';
   f.classList.toggle('area',area);n.hidden=area;t.hidden=!area;$('sp').hidden=!area;$('skip').hidden=!q.skip;
   if(!area){n.type=q.type==='dob'?'text':q.type;n.autocomplete=q.ac||'off';n.inputMode=q.type==='tel'?'tel':q.type==='email'?'email':q.type==='dob'?'numeric':'text'}
-  const e=field(q);e.placeholder=q.ph||'';e.value=q.type==='dob'&&A.dob?A.dob.split('-').reverse().join(' / '):(A[q.key]||'');$('nml').textContent=full;$('nml').htmlFor=e.id;
-  $('go').textContent=q.btn||'OK';$('go').disabled=!e.value.trim();f.hidden=false;setTimeout(()=>e.focus({preventScroll:true}),50)}
-function btn(label,cls,fn){const b=document.createElement('button');b.type='button';if(cls)b.className=cls;b.textContent=label;b.onclick=e=>{e.stopPropagation();fn(b)};return b}
+  const e=field(q);e.placeholder=T(q.ph||'');e.value=q.type==='dob'&&A.dob?A.dob.split('-').reverse().join(' / '):(A[q.key]||'');$('nml').textContent=full;$('nml').htmlFor=e.id;
+  $('go').textContent=T(q.btn||'OK');$('go').disabled=!e.value.trim();f.hidden=false;setTimeout(()=>e.focus({preventScroll:true}),50)}
+function btn(label,cls,fn){const b=document.createElement('button');b.type='button';if(cls)b.className=cls;b.textContent=T(label);b.dataset.v=label;b.onclick=e=>{e.stopPropagation();fn(b)};return b}
 function showOpts(q){const o=$('opts');o.innerHTML='';o.classList.toggle('col',!!q.col);o.setAttribute('aria-label',full);
   q.list.forEach(v=>o.appendChild(btn(v,'',()=>{A[q.key]=v;o.hidden=true;advance()})));o.hidden=false}
 function showMulti(q){const c=$('chips'),go=$('chipsgo');c.innerHTML='';c.setAttribute('aria-label',full);const picked=new Set(A[q.key]||[]);
-  const sync=()=>{[...c.children].forEach(b=>{const on=picked.has(b.textContent);b.setAttribute('aria-pressed',on);b.disabled=!on&&q.max&&picked.size>=q.max});
-    go.disabled=!picked.size;$('chiphint').textContent=q.max?`${picked.size} of ${q.max}`:(picked.size?picked.size+' picked':'')};
+  const sync=()=>{[...c.children].forEach(b=>{const on=picked.has(b.dataset.v);b.setAttribute('aria-pressed',on);b.disabled=!on&&q.max&&picked.size>=q.max});
+    go.disabled=!picked.size;$('chiphint').textContent=ZH?(q.max?`已选 ${picked.size}/${q.max}`:(picked.size?`已选 ${picked.size} 项`:'')):q.max?`${picked.size} of ${q.max}`:(picked.size?picked.size+' picked':'')};
   q.list.forEach(v=>{const b=btn(v,'chip',()=>{const was=picked.has(v);was?picked.delete(v):picked.add(v);sync();
     if(q.key==='enjoy'){const last=[...picked].pop();setHolo(!was?EX[v]:(last?EX[last]:'idle'))}});c.appendChild(b)});
   go.onclick=e=>{e.stopPropagation();A[q.key]=q.list.filter(v=>picked.has(v));c.hidden=true;$('chipsrow').hidden=true;advance()};
   sync();c.hidden=false;$('chipsrow').hidden=false}
-function showScale(q){const n=$('nums');n.innerHTML='';$('scale').setAttribute('aria-label',full);$('lo').textContent='1 · '+q.lo;$('hi').textContent=q.hi+' · 5';
-  for(let k=1;k<=5;k++){const b=btn(String(k),'',()=>{A[q.key]=k;$('scale').hidden=true;if(q.key==='confidence')setHolo('conf'+k);advance()});b.setAttribute('aria-label',k+' out of 5');n.appendChild(b)}
+function showScale(q){const n=$('nums');n.innerHTML='';$('scale').setAttribute('aria-label',full);$('lo').textContent='1 · '+T(q.lo);$('hi').textContent=T(q.hi)+' · 5';
+  for(let k=1;k<=5;k++){const b=btn(String(k),'',()=>{A[q.key]=k;$('scale').hidden=true;if(q.key==='confidence')setHolo('conf'+k);advance()});b.setAttribute('aria-label',ZH?k+'/5':k+' out of 5');n.appendChild(b)}
   $('scale').hidden=false}
-function setErr(m){if(!m)return;if(!seated)act('fingerwag');clearInterval(timer);full=m;typing=true;settle();$('say').textContent='';let k=0;
+function setErr(m){if(!m)return;m=T(m);if(!seated)act('fingerwag');clearInterval(timer);full=m;typing=true;settle();$('say').textContent='';let k=0;
   if(reduce){$('say').textContent=m;typing=false;settle();return}
   timer=setInterval(()=>{$('say').textContent=m.slice(0,++k);if(k>=m.length){clearInterval(timer);typing=false;settle()}},28)}
 function hideAll(){['ask','opts','chips','chipsrow','scale'].forEach(id=>$(id).hidden=true)}
@@ -374,7 +475,7 @@ function sitDown(){if(seated)return;seated=true;
   const TA={x:fA.x-sA*353.8,y:fA.y-sA*860};
   // Cab sat below the tabletop and looked like he was floating in front of the table; raise the landing (negative SEATDY, picture pixels) so he sits on it
   const SEATDY=-26;TB.y+=SEATDY*sB;
-  const el=document.createElement('div');el.className='sit';el.setAttribute('role','img');el.setAttribute('aria-label','Cab sits on the table');room.appendChild(el);
+  const el=document.createElement('div');el.className='sit';el.setAttribute('role','img');el.setAttribute('aria-label',T('Cab sits on the table'));room.appendChild(el);
   const put=k=>{const w=Math.min(1,Math.max(0,(859-SIT.bot[k])/229)),s=sA+(sB-sA)*w,x=TA.x+(TB.x-TA.x)*w,y=TA.y+(TB.y-TA.y)*w;
     el.style.cssText=`left:${x+s*224}px;top:${y+s*466}px;width:${265*s}px;height:${397*s}px;background-position:${k/13*100}% 0`};
   // the box now starts just below the table (the table and stools end at y≈700 on the picture)
@@ -396,20 +497,20 @@ function leaveLounge(){seated=false;clearTimeout(seatT);seatEl=null;document.que
   holo.classList.remove('on');HS.forEach(h=>h.classList.remove('on','flick'));hNow='';box.style.height='';
   stage.style.setProperty('--boxh','140px');stage.style.removeProperty('--span');stage.style.removeProperty('--boxtop')}
 // the summary card: what they told Cab, so they can check it. Health answers stay private: only whether we need to talk.
-function showCard(){const d=$('cardl');d.innerHTML='';$('cardh').textContent=`${first()}'s card`;
-  const fmt=v=>Array.isArray(v)?v.join(', '):v;
-  const rows=[['Name',A.fullname||A.name],['Phone',A.phone],['Email',A.email],['Birthday',A.dob&&new Date(A.dob+'T00:00').toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})],
-    ['Gender',A.gender==='Other'?A.genderOther:A.gender],['Health check',flagged()?"We'll talk before you start":'Nothing to talk about first'],
-    ['Exercise now',A.routine],['Enjoys',fmt((A.enjoy||[]).map(v=>v==='Other'?A.enjoyOther:v))],['Confidence',A.confidence&&A.confidence+' out of 5'],
-    ['Goals',fmt((A.goals||[]).map(v=>v==='Other'?A.goalsOther:v))],['Success in 3 months',A.success],['Day to day',A.activity],
-    ['Energy',A.energy&&A.energy+' out of 5'],['Sleep',A.sleep&&A.sleep+' out of 5'],['Trained with a PT before',A.ptBefore],
+function showCard(){const d=$('cardl');d.innerHTML='';$('cardh').textContent=T(`${first()}'s card`);const of5=ZH?'/5':' out of 5';
+  const fmt=v=>Array.isArray(v)?v.join(ZH?'、':', '):v;
+  const rows=[['Name',A.fullname||A.name],['Phone',A.phone],['Email',A.email],['Birthday',A.dob&&new Date(A.dob+'T00:00').toLocaleDateString(ZH?'zh-CN':'en-AU',{day:'numeric',month:'long',year:'numeric'})],
+    ['Gender',A.gender==='Other'?A.genderOther:T(A.gender)],['Health check',T(flagged()?"We'll talk before you start":'Nothing to talk about first')],
+    ['Exercise now',T(A.routine)],['Enjoys',fmt((A.enjoy||[]).map(v=>v==='Other'?A.enjoyOther:T(v)))],['Confidence',A.confidence&&A.confidence+of5],
+    ['Goals',fmt((A.goals||[]).map(v=>v==='Other'?A.goalsOther:T(v)))],['Success in 3 months',A.success],['Day to day',T(A.activity)],
+    ['Energy',A.energy&&A.energy+of5],['Sleep',A.sleep&&A.sleep+of5],['Trained with a PT before',T(A.ptBefore)],
     ['What you enjoyed',A.ptEnjoyed],['Hope will be different',A.different],['Anything else',A.anythingElse]];
   const KEYS={'Name':'fullname','Phone':'phone','Email':'email','Birthday':'dob','Gender':'gender','Health check':'health','Exercise now':'routine','Enjoys':'enjoy','Confidence':'confidence',
     'Goals':'goals','Success in 3 months':'success','Day to day':'activity','Energy':'energy','Sleep':'sleep','Trained with a PT before':'ptBefore','What you enjoyed':'ptEnjoyed','Hope will be different':'different','Anything else':'anythingElse'};
   rows.filter(r=>r[1]||(['success','different','anythingElse'].includes(KEYS[r[0]]))||(KEYS[r[0]]==='ptEnjoyed'&&A.ptBefore==='Yes')).forEach(([k,v])=>{
-    const dt=document.createElement('dt'),dd=document.createElement('dd'),sp=document.createElement('span');sp.textContent=k;
-    const e=document.createElement('button');e.type='button';e.className='ed';e.innerHTML='<svg viewBox="0 0 8 8" aria-hidden="true" fill="currentColor"><path d="M6 0h1v1h1v1H7v1H6v1H5v1H4v1H3v1H2v1H0V6h1V5h1V4h1V3h1V2h1V1h1zM1 6v1h1V6z"/></svg>';e.setAttribute('aria-label','Edit '+k);e.onclick=()=>openEdit(KEYS[k],k);
-    dt.append(sp,e);if(v)dd.textContent=v;else{dd.textContent='Not answered';dd.className='none'}d.append(dt,dd)});
+    const dt=document.createElement('dt'),dd=document.createElement('dd'),sp=document.createElement('span');sp.textContent=T(k);
+    const e=document.createElement('button');e.type='button';e.className='ed';e.innerHTML='<svg viewBox="0 0 8 8" aria-hidden="true" fill="currentColor"><path d="M6 0h1v1h1v1H7v1H6v1H5v1H4v1H3v1H2v1H0V6h1V5h1V4h1V3h1V2h1V1h1zM1 6v1h1V6z"/></svg>';e.setAttribute('aria-label',ZH?'编辑'+T(k):'Edit '+k);e.onclick=()=>openEdit(KEYS[k],k);
+    dt.append(sp,e);if(v)dd.textContent=v;else{dd.textContent=T('Not answered');dd.className='none'}d.append(dt,dd)});
   const c=$('card');c.hidden=false;requestAnimationFrame(()=>c.classList.add('on'));setTimeout(()=>$('cardgo').focus(),400)}
 // Google Form: answers go to Kavan's "Client Form Responses" sheet
 const GF='https://docs.google.com/forms/d/e/1FAIpQLSeCuJ9f8SLF8ut_n6HNa0JDBJSgwQix0eluG2UJ7Isy3l1zAQ/formResponse';
@@ -429,9 +530,9 @@ async function gfSend(){const body=gfBody();
   try{await fetch(GF,{method:'POST',mode:'no-cors',body});return true}catch(e){return false}}
 let sent=false;
 $('cardgo').addEventListener('click',async()=>{const b=$('cardgo'),note=$('cardnote');
-  if(!sent){b.disabled=true;b.textContent='Sending…';sent=await gfSend();b.disabled=false;b.textContent='Looks right';
-    if(!sent){if(/claude/.test(location.hostname+document.referrer)){sent='preview';note.textContent="Preview only: this page can't send to Google from inside Claude. It will once it's on kingkongkav.com. Tap again to finish.";return}
-      note.textContent="Couldn't send that. Check your connection and tap again.";return}}
+  if(!sent){b.disabled=true;b.textContent=T('Sending…');sent=await gfSend();b.disabled=false;b.textContent=T('Looks right');
+    if(!sent){if(/claude/.test(location.hostname+document.referrer)){sent='preview';note.textContent=T("Preview only: this page can't send to Google from inside Claude. It will once it's on kingkongkav.com. Tap again to finish.");return}
+      note.textContent=T("Couldn't send that. Check your connection and tap again.");return}}
   const c=$('card');c.classList.remove('on');setTimeout(()=>c.hidden=true,400);advance()});
 // Cab's moves: 8-frame strips from Kavan's sprite sheet. Each move plays to the end of its loop before the next starts.
 ['front-desk','lounge'].forEach(n=>hold('assets/'+n+'.jpg'));
@@ -471,19 +572,19 @@ function dobFmt(el,e){if((e.inputType||'').startsWith('delete'))return;const d=e
 const mk=(tag,props={})=>Object.assign(document.createElement(tag),props);
 function picker(list,cur,multi,max){const w=mk('div',{className:'picks'}),sel=new Set(multi?cur||[]:cur!=null?[cur]:[]);w.setAttribute('role','group');
   const sync=()=>{[...w.children].forEach(b=>{const on=sel.has(b.dataset.v);b.setAttribute('aria-pressed',on);b.disabled=multi&&max&&!on&&sel.size>=max});w.onchange?.()};
-  list.forEach(v=>{const b=mk('button',{type:'button',className:'pick',textContent:String(v)});b.dataset.v=String(v);
+  list.forEach(v=>{const b=mk('button',{type:'button',className:'pick',textContent:T(String(v))});b.dataset.v=String(v);
     b.onclick=()=>{if(multi){sel.has(b.dataset.v)?sel.delete(b.dataset.v):sel.add(b.dataset.v)}else{sel.clear();sel.add(b.dataset.v)}sync()};w.appendChild(b)});
   w.val=()=>multi?list.map(String).filter(v=>sel.has(v)):[...sel][0];setTimeout(sync);return w}
 let saveEdit=null;
-function openEdit(k,label){const b=$('editb');b.innerHTML='';$('edith').textContent=label;const err=mk('p',{className:'err'});
-  const otherBox=(key,show)=>{const t=mk('input',{type:'text',value:A[key]||'',placeholder:'In your own words',maxLength:80});t.hidden=!show;return t};
+function openEdit(k,label){const b=$('editb');b.innerHTML='';$('edith').textContent=T(label);const err=mk('p',{className:'err'});
+  const otherBox=(key,show)=>{const t=mk('input',{type:'text',value:A[key]||'',placeholder:T('In your own words'),maxLength:80});t.hidden=!show;return t};
   if(k==='health'){const ps=[];
     for(let n=1;n<=7;n++){const l=lineFor('apss'+n),q=mk('div',{className:'q'});q.append(mk('p',{textContent:txt(l)}));const pk=picker(l.opts.list,A['apss'+n]);q.append(pk);b.append(q);ps.push(pk)}
-    const more=mk('textarea',{value:A.healthMore||'',maxLength:600,placeholder:'If any answer is Yes or Unsure, tell me a little more (optional)'});b.append(more);
+    const more=mk('textarea',{value:A.healthMore||'',maxLength:600,placeholder:T('If any answer is Yes or Unsure, tell me a little more (optional)')});b.append(more);
     saveEdit=()=>{if(ps.some(p=>!p.val()))return 'Please answer each question.';ps.forEach((p,n)=>A['apss'+(n+1)]=p.val());A.healthMore=more.value.trim();return true}}
   else{const l=lineFor(k),q=l.ask||l.opts||l.multi||l.scale;
     if(k!=='fullname')b.append(mk('p',{textContent:txt(l)}));
-    if(l.ask){const area=q.type==='area',f=mk(area?'textarea':'input',{maxLength:area?600:80,placeholder:q.ph||''});
+    if(l.ask){const area=q.type==='area',f=mk(area?'textarea':'input',{maxLength:area?600:80,placeholder:T(q.ph||'')});
       if(!area){f.type=q.type==='dob'?'text':q.type;f.autocomplete=q.ac||'off';f.inputMode=q.type==='tel'?'tel':q.type==='email'?'email':q.type==='dob'?'numeric':'text'}
       f.value=q.type==='dob'&&A.dob?A.dob.split('-').reverse().join(' / '):(A[k]||'');if(q.type==='dob')f.addEventListener('input',e=>dobFmt(f,e));b.append(f);setTimeout(()=>f.focus({preventScroll:true}),350);
       saveEdit=()=>{const v=f.value.trim();if(!v&&q.skip){A[k]='';return true}const r=ok[k]?ok[k](v):(v.length>0||'Type a few words.');if(r!==true)return r;A[k]=q.keep?q.keep(v):v;q.after?.(v);return true}}
@@ -492,9 +593,9 @@ function openEdit(k,label){const b=$('editb');b.innerHTML='';$('edith').textCont
       if(ot)pk.onchange=()=>{const v=pk.val();ot.hidden=!(multi?v.includes('Other'):v==='Other')};
       saveEdit=()=>{const v=pk.val();if(!v||(multi&&!v.length))return multi?'Pick at least one.':'Pick one.';A[k]=v;if(ot)A[ok_]=ot.hidden?'':ot.value.trim();
         if(k==='ptBefore'&&v!=='Yes')A.ptEnjoyed='';return true}}
-    else{const pk=picker([1,2,3,4,5],A[k]!=null?String(A[k]):null);b.append(mk('p',{textContent:'1 · '+q.lo+'   →   5 · '+q.hi}),pk);
+    else{const pk=picker([1,2,3,4,5],A[k]!=null?String(A[k]):null);b.append(mk('p',{textContent:'1 · '+T(q.lo)+'   →   5 · '+T(q.hi)}),pk);
       saveEdit=()=>{const v=pk.val();if(!v)return 'Pick a number.';A[k]=+v;return true}}}
-  b.append(err);$('edityes').onclick=()=>{const r=saveEdit();if(r!==true){err.textContent=r;return}closeEdit();showCard()};
+  b.append(err);$('edityes').onclick=()=>{const r=saveEdit();if(r!==true){err.textContent=T(r);return}closeEdit();showCard()};
   const e=$('edit');e.hidden=false;requestAnimationFrame(()=>e.classList.add('on'))}
 function closeEdit(){const e=$('edit');e.classList.remove('on');document.activeElement?.blur();setTimeout(()=>e.hidden=true,400)}
 $('editno').addEventListener('click',closeEdit);
@@ -504,19 +605,19 @@ function prevQ(){let s0=sc;while(s0>0&&S[s0].stay)s0--;let a=sc,b=i-1;
   for(;;){if(b<0){if(a<=s0)return null;a--;b=S[a].lines.length-1;continue}const l=S[a].lines[b];if(isQ(l)&&(!l.only||l.only()))return [a,b];b--}}
 function backBtn(){$('back').hidden=!(isQ(L())&&prevQ()&&!busy)}
 $('back').addEventListener('click',e=>{e.stopPropagation();const t=prevQ();if(!t||busy)return;clearInterval(timer);typing=false;hideAll();$('nm').blur();$('ta').blur();
-  [sc,i]=t;$('tag').textContent=S[sc].tag;if(inLounge()){const h=L().holo;setHolo((typeof h==='function'?h():h)||'idle')}type(txt(L()))});
+  [sc,i]=t;$('tag').textContent=T(S[sc].tag);if(inLounge()){const h=L().holo;setHolo((typeof h==='function'?h():h)||'idle')}type(txt(L()))});
 const kav=$('kav');
 function enter(wave){play('walk');kav.classList.remove('here');void kav.offsetWidth;
   requestAnimationFrame(()=>requestAnimationFrame(()=>kav.classList.add('here')));
   setTimeout(()=>{kav.classList.add('settled');$('box').classList.add('on');busy=false;if(wave)act('wave');advance()},reduce?200:2400)}
-function nextScene(){if(S[sc+1]&&S[sc+1].stay){sc++;i=-1;$('tag').textContent=S[sc].tag;return advance()}
+function nextScene(){if(S[sc+1]&&S[sc+1].stay){sc++;i=-1;$('tag').textContent=T(S[sc].tag);return advance()}
   busy=true;$('fade').classList.add('on');$('box').classList.remove('on');kav.classList.remove('settled');
-  setTimeout(()=>{sc++;i=-1;$('say').textContent='';$('tag').textContent=S[sc].tag;
+  setTimeout(()=>{sc++;i=-1;$('say').textContent='';$('tag').textContent=T(S[sc].tag);
     if(seated&&S[sc].room&&S[sc].room!=='lounge')leaveLounge();
     $('room').className='room '+(S[sc].room||'');kav.style.transition='none';kav.classList.remove('here');void kav.offsetWidth;kav.style.transition='';
     $('fade').classList.remove('on');setTimeout(()=>enter(false),300)},700)}
 // ?scene=N opens at scene N, for testing
-{const q=+new URLSearchParams(location.search).get('scene');if(q>1&&q<=S.length){sc=q-1;$('tag').textContent=S[sc].tag;let r=sc;while(!S[r].room)r--;$('room').className='room '+S[r].room}}
+{const q=+new URLSearchParams(location.search).get('scene');if(q>1&&q<=S.length){sc=q-1;$('tag').textContent=T(S[sc].tag);let r=sc;while(!S[r].room)r--;$('room').className='room '+S[r].room}}
 // When the keyboard opens, fit the scene into the space above it, so the box sits just over the keys
 const room=$('room'),vv=window.visualViewport;
 room.style.bottom='auto';room.style.height=innerHeight+'px';room.style.transition='top .25s';
@@ -535,6 +636,10 @@ if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
 if(self.ResizeObserver)new ResizeObserver(()=>{if(stage.classList.contains('kbd'))fit()}).observe(box);
 document.addEventListener('focusin',fit);document.addEventListener('focusout',()=>setTimeout(fit,50))
 addEventListener('resize',()=>{if(!stage.classList.contains('kbd'))room.style.height=innerHeight+'px'});
+// Chinese: translate the page's fixed words once
+if(ZH){document.documentElement.lang='zh-CN';document.title='认识 Cab · PAR-Q';
+  const w=document.createTreeWalker($('stage'),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.nodeValue.trim();if(t&&ZHD[t]!=null)n.nodeValue=n.nodeValue.replace(t,ZHD[t])}
+  document.querySelectorAll('#stage [aria-label]').forEach(e=>{const t=e.getAttribute('aria-label');if(ZHD[t]!=null)e.setAttribute('aria-label',ZHD[t])})}
 busy=true;enter(true);
 </script>
 <script>{/* Light tap feedback, the same for every tap. iPhone Safari (iOS 18+): a hidden switch gives the system haptic. Android: a short vibration. */
