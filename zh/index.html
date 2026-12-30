@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#0e1116">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kav · 私人教练</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@5.3.1/latin-500-italic.css">
+<style>
+  body{position:relative}
+  /* the whole page (room, Cab, text) is lifted so the button sits about 85% down the visible screen, in easy thumb reach, on any phone */
+  :root{--w:min(100vw,560px);--up:clamp(calc(var(--w) * .05),calc(var(--w) * 1.298 + 230px - 85svh),calc(var(--w) * .45))}
+  html,body{margin:0;min-height:100%;background:#0e151d;color:#e8edf2;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  /* The base and the gym are softened together, so the fade has no seam. */
+  .scene{position:absolute;inset:0;overflow:hidden;background:#0e151d;z-index:0;pointer-events:none}
+  .scene .bg{position:absolute}
+  /* Pixel gym backdrop: top of the page, fading into the base colour. */
+  .bg{position:absolute;top:calc(-1 * var(--up));left:50%;transform:translateX(-50%);width:min(100%,560px);aspect-ratio:851/1848;background:url(/assets/gym-tint.jpg) top center/100% auto no-repeat;-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent 100%);mask-image:linear-gradient(180deg,#000 60%,transparent 100%);image-rendering:pixelated;z-index:0;pointer-events:none}
+  @media (min-width:561px){.bg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(180deg,#000 60%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(180deg,#000 60%,transparent 100%);mask-composite:intersect}}
+  main{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:calc(min(100vw,560px) * .628 - var(--up)) 24px 48px;box-sizing:border-box}
+  .kw{position:relative;isolation:isolate;margin-bottom:calc(min(100vw,560px) * .09)}
+  /* Spotlight: a soft beam from above and a pool of light on the floor. */
+  .kw::before{content:"";position:absolute;left:-45%;right:-45%;top:-95%;bottom:-8%;clip-path:polygon(43% 0,57% 0,92% 100%,8% 100%);background:linear-gradient(180deg,#fff3e000,#fff3e003 40%,#fff3e008 85%,#fff3e000);filter:blur(16px);z-index:-2;pointer-events:none}
+  /* same contact shadow as Cab has in the PAR-Q scenes */
+  .kw .sh{position:absolute;left:12%;right:12%;bottom:-2%;height:6%;border-radius:50%;background:radial-gradient(closest-side,#000c,transparent);z-index:-1}
+  /* Cab, the assistant: 8-frame strips (591 × 717 frames, drawn at 3× so they stay sharp). Waves once, then idles. */
+  .kong{display:block;width:calc(min(100vw,560px) * .46);margin-top:calc(min(100vw,560px) * -.02);filter:brightness(.88) saturate(.85) contrast(.96);aspect-ratio:591/717;background:url(/assets/cab-wave.webp) 0 0/800% 100% no-repeat;animation:cab 1.2s steps(8,jump-none) .4s 1 both}
+  .kong.idle{background-image:url(/assets/cab-listen.webp);animation:cab 1.2s steps(8,jump-none) infinite}
+  @keyframes cab{from{background-position:0 0}to{background-position:100% 0}}
+  @media (prefers-reduced-motion:reduce){.kong,.kong.idle{animation:none;background-image:url(/assets/cab-listen.webp)}}
+  .cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:22px;padding:0 34px;border:1px solid #ffffffb3;border-radius:999px;color:#f6f4ef;text-decoration:none;font-size:12px;letter-spacing:.2em;text-transform:uppercase;transition:background .2s,color .2s}
+  .cta:hover,.cta:focus-visible{background:#f6f4ef;color:#0e151d;outline:none}
+  h1{font-family:"Newsreader",Georgia,serif;font-style:italic;font-weight:500;font-size:38px;margin:0;color:#f6f4ef}
+  .sub{margin-top:8px;font-family:"Newsreader",Georgia,serif;font-style:italic;font-weight:500;font-size:14px;letter-spacing:0;text-transform:none;color:#f6f4efd9}
+  .line{width:1px;height:20px;margin:19px auto 19px;background:#ffffff33}
+  p{font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin:0;color:#ffffffa6}
+  /* Client words: three short quotes in one fixed spot, cross-fading slowly. Reduced motion shows the first only. */
+  .tq{position:relative;height:64px;margin:18px 0 0;width:min(100%,340px)}
+  .tq blockquote{position:absolute;inset:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;opacity:0;animation:tq 21s ease-in-out infinite}
+  .tq blockquote:nth-child(2){animation-delay:7s}
+  .tq blockquote:nth-child(3){animation-delay:14s}
+  .tq q{font-family:"Newsreader",Georgia,serif;font-style:italic;font-weight:500;font-size:17px;line-height:1.2;color:#f6f4ef;text-wrap:balance;max-width:300px;quotes:"\201C" "\201D"}
+  .tq cite{font-style:normal;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#ffffff8c}
+  @keyframes tq{0%{opacity:0}5%,28%{opacity:1}33.3%,100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.tq blockquote{animation:none}.tq blockquote:first-child{opacity:1}.tq blockquote:not(:first-child){display:none}}
+  .tq+.cta{margin-top:16px}
+  html[lang=zh-CN] body{font-family:-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+  html[lang=zh-CN] .tq q{font-family:"Songti SC","Noto Serif SC",serif;font-style:normal}
+  html[lang=zh-CN] *{font-style:normal!important}
+  html[lang=zh-CN] .hero p,html[lang=zh-CN] .cta{letter-spacing:.12em!important}
+  .lang{position:fixed;top:max(14px,env(safe-area-inset-top));right:16px;z-index:5;font-size:13px;letter-spacing:.06em;color:#ffffffb3;text-decoration:none;padding:8px 10px;border-radius:999px;background:#ffffff14;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+</style>
+</head>
+<body>
+<a class="lang" href="/" lang="en" hreflang="en">EN</a>
+<div class="scene" aria-hidden="true"><div class="bg"></div></div>
+<main>
+  <div class="kw"><span class="sh" aria-hidden="true"></span><div class="kong" id="cab" role="img" aria-label="Cab：Kav 的像素大猩猩助理，戴着眼镜、穿着 OneCoach T 恤，正在挥手"></div></div>
+  <h1>你好，我是 Cab。</h1>
+  <p class="sub">Kavan 的教练助理机器人</p>
+  <div class="line"></div>
+  <p>个性化私人教练 · 悉尼</p>
+  <figure class="tq" aria-label="客户评价">
+    <blockquote><q>能把我的潜力一点不剩地激发出来，而且非常支持我</q><cite>— Leon</cite></blockquote>
+    <blockquote><q>友善、给力，又有挑战性</q><cite>— Alfred</cite></blockquote>
+    <blockquote><q>专业知识丰富，乐于助人</q><cite>— Molly</cite></blockquote>
+  </figure>
+  <a class="cta" href="/parq/">开始免费咨询</a>
+</main>
+<script>{const c=document.getElementById('cab');new Image().src='/assets/cab-listen.webp';c.addEventListener('animationend',()=>c.classList.add('idle'),{once:true})}</script>
+</body>
+</html>
